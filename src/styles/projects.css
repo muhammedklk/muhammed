@@ -161,9 +161,7 @@
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.project-editorial-card:hover .project-editorial-thumb {
-  transform: scale(1.055);
-}
+
 
 /* Frosted Glass Bottom Blur Effect (Matches Reference Image) */
 .project-editorial-blur-scrim {
@@ -221,9 +219,7 @@
   transition: transform 0.3s ease;
 }
 
-.project-editorial-card:hover .project-editorial-title {
-  transform: translateY(-2px);
-}
+
 
 /* Frosted Pill Tags (Matches Reference e.g. [Travel] [Web Design]) */
 .project-editorial-pills {
@@ -249,10 +245,7 @@
   transition: all 0.25s ease;
 }
 
-.project-editorial-card:hover .project-editorial-pill {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.75);
-}
+
 
 @media (max-width: 576px) {
   .project-editorial-card,
