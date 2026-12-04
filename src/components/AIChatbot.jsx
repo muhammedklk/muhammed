@@ -3,43 +3,21 @@ import { X, Send, RefreshCw, Compass, Briefcase, FileText, Sparkles, ArrowRight 
 import { getChatbotResponse } from '../data/chatbotKnowledge';
 import '../styles/chatbot.css';
 
-// Bespoke Futuristic AI Model Logo
-export function MKChatbotIcon({ size = 22, className = '' }) {
-  const uid = React.useId().replace(/:/g, '');
+// Minimalist Geometric Assistant Mark (no artificial glow)
+export function MKChatbotIcon({ size = 18, className = '' }) {
   return (
-    <svg 
-      width={size} 
-      height={size} 
-      viewBox="0 0 28 28" 
-      fill="none" 
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`mk-ai-logo-svg ${className}`}
     >
-      <defs>
-        <linearGradient id={`gradMain_${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#0f296b" />
-          <stop offset="35%" stopColor="#1446ff" />
-          <stop offset="70%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#38BDF8" />
-        </linearGradient>
-        <linearGradient id={`gradInner_${uid}`} x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#2563eb" />
-          <stop offset="50%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#FFFFFF" />
-        </linearGradient>
-        <filter id={`glow_${uid}`} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#1446ff" floodOpacity="0.32" />
-        </filter>
-      </defs>
-      <path 
-        d="M14 2C14.6 8.2 19.8 13.4 26 14C19.8 14.6 14.6 19.8 14 26C13.4 19.8 8.2 14.6 2 14C8.2 13.4 13.4 8.2 14 2Z" 
-        fill={`url(#gradMain_${uid})`}
-        filter={`url(#glow_${uid})`}
+      <path
+        d="M12 2.5C12.7 8.1 15.9 11.3 21.5 12C15.9 12.7 12.7 15.9 12 21.5C11.3 15.9 8.1 12.7 2.5 12C8.1 11.3 11.3 8.1 12 2.5Z"
+        fill="currentColor"
       />
-      <circle cx="14" cy="14" r="4.2" fill="#FFFFFF" fillOpacity="0.95" />
-      <circle cx="14" cy="14" r="2.6" fill={`url(#gradInner_${uid})`} />
-      <circle cx="22.5" cy="5.5" r="1.6" fill="#38BDF8" />
-      <circle cx="5.5" cy="22.5" r="1.2" fill="#2563eb" />
     </svg>
   );
 }
@@ -254,29 +232,34 @@ export default function AIChatbot() {
             if (e.nativeEvent) e.nativeEvent.lenisStopPropagation = true;
           }}
         >
-          {/* Top action row */}
+          {/* Top header bar */}
           <div className="chatbot-top-bar">
-            <button 
-              onClick={handleReset} 
-              className="chatbot-action-btn" 
-              title="Reset conversation"
-              aria-label="Reset conversation"
-            >
-              <RefreshCw size={14} />
-            </button>
-            <button 
-              onClick={() => setIsOpen(false)} 
-              className="chatbot-action-btn close-btn" 
-              aria-label="Close chat"
-            >
-              <X size={16} />
-            </button>
+            <div className="chatbot-top-brand">
+              <span className="chatbot-top-dot" aria-hidden="true" />
+              <span className="chatbot-top-title">Muhammed K</span>
+            </div>
+            <div className="chatbot-top-actions">
+              <button 
+                onClick={handleReset} 
+                className="chatbot-action-btn" 
+                title="Reset conversation"
+                aria-label="Reset conversation"
+              >
+                <RefreshCw size={13} />
+              </button>
+              <button 
+                onClick={() => setIsOpen(false)} 
+                className="chatbot-action-btn close-btn" 
+                aria-label="Close chat"
+              >
+                <X size={15} />
+              </button>
+            </div>
           </div>
 
           {/* Hero section - shown when no chat started */}
           {!hasStartedChat && (
             <div className="chatbot-hero">
-              {/* Humanized Avatar */}
               <div className="chatbot-hero-avatar-wrap">
                 <div className="chatbot-hero-avatar">
                   <span className="chatbot-hero-initials">MK</span>
@@ -285,12 +268,8 @@ export default function AIChatbot() {
               </div>
 
               <div className="chatbot-hero-text">
-                <div className="chatbot-hero-name-tag">
-                  <span>✦</span>
-                  <span>Muhammed K · AI Assistant</span>
-                </div>
-                <h2 className="chatbot-hero-title">Hi there! <span className="wave-emoji">👋</span></h2>
-                <p className="chatbot-hero-subtitle">Ask me anything about Muhammed — his work, skills, or experience.</p>
+                <h2 className="chatbot-hero-title">Hi, how can I help?</h2>
+                <p className="chatbot-hero-subtitle">Ask about Muhammed&apos;s work, skills, or experience.</p>
               </div>
             </div>
           )}
