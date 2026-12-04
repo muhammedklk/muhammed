@@ -1,120 +1,152 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import '../styles/preloader.css';
 
-export default function Preloader({ onComplete }) {
-  const [progress, setProgress] = useState(0);
-  const [isFading, setIsFading] = useState(false);
+export const PRELOADER_SESSION_KEY = 'portfolio_preloader_seen';
+
+export function safeGetSessionFlag(key) {
+  try {
+    return window.sessionStorage.getItem(key) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function safeSetSessionFlag(key, value) {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+}
+
+export function prefersReducedMotion() {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function shouldSkipPreloader() {
+  if (typeof window === 'undefined') return true;
+  if (window.location.pathname.startsWith('/admin')) return true;
+  if (prefersReducedMotion()) return true;
+  return false;
+}
+
+// Timing constants (ms) — total sequence ~1.86s
+const TIMING = {
+  WORDS_EXIT_AT: 780,
+  NAME_REVEAL_AT: 960,
+  CURTAIN_LIFT_AT: 1520,
+  COMPLETE_AT: 1860,
+  FAILSAFE_AT: 2500,
+};
+
+export default function Preloader({ onRevealStart, onComplete }) {
+  const [phase, setPhase] = useState('words');
+  const completedRef = useRef(false);
+  const revealStartedRef = useRef(false);
+  const onRevealStartRef = useRef(onRevealStart);
+  const onCompleteRef = useRef(onComplete);
+
+  onRevealStartRef.current = onRevealStart;
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    // Check if session flag is set
-    const hasVisited = sessionStorage.getItem('portfolio_preloader_seen');
-    if (hasVisited) {
-      if (onComplete) onComplete();
-      return;
+    const finishImmediately = () => {
+      if (!revealStartedRef.current) {
+        revealStartedRef.current = true;
+        onRevealStartRef.current?.();
+      }
+      if (!completedRef.current) {
+        completedRef.current = true;
+        safeSetSessionFlag(PRELOADER_SESSION_KEY, 'true');
+        onCompleteRef.current?.();
+      }
+    };
+
+    if (shouldSkipPreloader()) {
+      finishImmediately();
+      return undefined;
     }
 
-    let current = 0;
-    const interval = setInterval(() => {
-      current += Math.floor(Math.random() * 8) + 4;
-      if (current >= 100) {
-        current = 100;
-        clearInterval(interval);
-        setProgress(100);
-        setTimeout(() => {
-          setIsFading(true);
-          setTimeout(() => {
-            sessionStorage.setItem('portfolio_preloader_seen', 'true');
-            if (onComplete) onComplete();
-          }, 600);
-        }, 300);
-      } else {
-        setProgress(current);
-      }
-    }, 45);
+    const timers = [];
 
-    return () => clearInterval(interval);
-  }, [onComplete]);
+    timers.push(
+      window.setTimeout(() => {
+        setPhase('words-exit');
+      }, TIMING.WORDS_EXIT_AT)
+    );
 
-  // If already seen, don't render
-  if (sessionStorage.getItem('portfolio_preloader_seen')) {
+    timers.push(
+      window.setTimeout(() => {
+        setPhase('name');
+      }, TIMING.NAME_REVEAL_AT)
+    );
+
+    timers.push(
+      window.setTimeout(() => {
+        setPhase('lifting');
+        safeSetSessionFlag(PRELOADER_SESSION_KEY, 'true');
+        if (!revealStartedRef.current) {
+          revealStartedRef.current = true;
+          onRevealStartRef.current?.();
+        }
+      }, TIMING.CURTAIN_LIFT_AT)
+    );
+
+    timers.push(
+      window.setTimeout(() => {
+        finishImmediately();
+      }, TIMING.COMPLETE_AT)
+    );
+
+    // Safety fallback so the overlay always clears even if a frame is delayed
+    timers.push(
+      window.setTimeout(() => {
+        finishImmediately();
+      }, TIMING.FAILSAFE_AT)
+    );
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  if (shouldSkipPreloader() && phase === 'words') {
     return null;
   }
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 999999,
-        background: 'var(--bg-canvas)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: isFading ? 0 : 1,
-        pointerEvents: isFading ? 'none' : 'auto',
-        transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
-      }}
+      className={`intro-overlay is-${phase}`}
+      role="status"
+      aria-live="polite"
+      aria-label="Muhammed K Portfolio"
     >
-      {/* Soft central ambient glow */}
-      <div 
-        style={{
-          position: 'absolute',
-          width: '320px',
-          height: '320px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(124, 92, 225, 0.25) 0%, transparent 70%)',
-          filter: 'blur(40px)',
-          pointerEvents: 'none'
-        }}
-      />
-
-      <div style={{ position: 'relative', textAlign: 'center', zIndex: 1 }}>
-        {/* Animated Sphere Motif */}
-        <div 
-          style={{
-            width: '56px',
-            height: '56px',
-            margin: '0 auto 1.5rem',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle at 35% 35%, #ffffff 0%, #d4baff 45%, #7C5CE1 90%)',
-            boxShadow: '0 10px 25px rgba(124, 92, 225, 0.35)',
-            animation: 'spherePulse 2s ease-in-out infinite'
-          }}
-        />
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '0.6rem' }}>
-          <span style={{ fontFamily: 'var(--font-accent)', fontWeight: 500, fontSize: '1.25rem', letterSpacing: '0.12em', color: 'var(--text-primary)' }}>
-            MUHAMMED K
-          </span>
-          <span style={{ color: 'var(--peach-500)', fontWeight: 500 }}>•</span>
-          <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
-            PORTFOLIO
-          </span>
+      <div className="intro-stage">
+        <div className="intro-words-mask" aria-hidden="true">
+          <div className="intro-words-line">
+            <span className="intro-word-clip">
+              <span className="intro-word intro-word--1">Design.</span>
+            </span>
+            <span className="intro-word-clip">
+              <span className="intro-word intro-word--2">Build.</span>
+            </span>
+            <span className="intro-word-clip">
+              <span className="intro-word intro-word--3">Refine.</span>
+            </span>
+          </div>
         </div>
 
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', fontWeight: 500, color: 'var(--text-primary)', minWidth: '120px' }}>
-          {progress}%
-        </div>
-
-        {/* Minimalist Progress Track */}
-        <div 
-          style={{
-            width: '180px',
-            height: '3px',
-            background: 'rgba(0, 0, 0, 0.06)',
-            borderRadius: '9999px',
-            margin: '1.2rem auto 0',
-            overflow: 'hidden'
-          }}
-        >
-          <div 
-            style={{
-              width: `${progress}%`,
-              height: '100%',
-              background: 'linear-gradient(90deg, var(--peach-400), var(--peach-500))',
-              transition: 'width 0.1s linear'
-            }}
-          />
+        <div className="intro-name-stage" aria-hidden="true">
+          <span className="intro-name-text">Muhammed K</span>
+          <span className="intro-name-block" />
         </div>
       </div>
     </div>

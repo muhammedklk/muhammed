@@ -1,17 +1,37 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
-import Preloader from './components/Preloader.jsx';
+import Preloader, { shouldSkipPreloader } from './components/Preloader.jsx';
 import './index.css';
 
 function Root() {
-  const hasVisited = sessionStorage.getItem('portfolio_preloader_seen');
-  const [ready, setReady] = useState(!!hasVisited);
+  const skipIntro = shouldSkipPreloader();
+  const [introMounted, setIntroMounted] = useState(!skipIntro);
+  const [interactive, setInteractive] = useState(skipIntro);
+  const appContainerRef = useRef(null);
+
+  useEffect(() => {
+    const el = appContainerRef.current;
+    if (!el) return;
+    el.inert = !interactive;
+  }, [interactive]);
 
   return (
     <>
-      {!ready && <Preloader onComplete={() => setReady(true)} />}
-      <div style={{ opacity: ready ? 1 : 0, transition: 'opacity 0.5s ease' }}>
+      {introMounted && (
+        <Preloader
+          onRevealStart={() => setInteractive(true)}
+          onComplete={() => {
+            setInteractive(true);
+            setIntroMounted(false);
+          }}
+        />
+      )}
+      <div
+        ref={appContainerRef}
+        className={interactive ? 'app-shell app-shell--revealed' : 'app-shell app-shell--intro-covered'}
+        aria-hidden={!interactive}
+      >
         <App />
       </div>
     </>

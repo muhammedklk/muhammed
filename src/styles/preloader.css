@@ -1,0 +1,190 @@
+/* ============================================================
+   OPENING INTRO OVERLAY — Flat Typographic Reveal
+   Motion rhythm: Staggered word mask -> Pause -> Upward exit ->
+   Accent block sweep on "Muhammed K" -> Curtain lift to homepage
+   ============================================================ */
+
+.intro-overlay {
+  --intro-bg: var(--bg-canvas, #ffffff);
+  --intro-ink: var(--text-primary, #111216);
+  --intro-accent: #1446ff;
+  --intro-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --intro-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --intro-ease-sweep: cubic-bezier(0.77, 0, 0.175, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background-color: var(--intro-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  transform: translate3d(0, 0, 0);
+  transition: transform 340ms var(--intro-ease-out);
+  will-change: transform;
+  user-select: none;
+}
+
+.intro-overlay.is-lifting {
+  transform: translate3d(0, -100%, 0);
+  pointer-events: none;
+}
+
+.intro-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 720px;
+  min-height: 4.5rem;
+  text-align: center;
+}
+
+/* ─── Phase 1 & 2: "Design. Build. Refine." ─── */
+.intro-words-mask {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  padding: 0.15em 0.1em;
+}
+
+.intro-words-line {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.3em;
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-size: clamp(1.32rem, 5.6vw, 2.65rem);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--intro-ink);
+  transform: translate3d(0, 0, 0);
+  transition: transform 260ms var(--intro-ease-in);
+  will-change: transform;
+}
+
+.intro-overlay.is-words-exit .intro-words-line,
+.intro-overlay.is-name .intro-words-line,
+.intro-overlay.is-lifting .intro-words-line {
+  transform: translate3d(0, -118%, 0);
+}
+
+.intro-word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.intro-word {
+  display: inline-block;
+  font-weight: 400;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  animation: introWordEnter 300ms var(--intro-ease-out) forwards;
+  will-change: transform, opacity;
+}
+
+.intro-word--1 {
+  animation-delay: 50ms;
+}
+
+.intro-word--2 {
+  font-weight: 600;
+  animation-delay: 150ms;
+}
+
+.intro-word--3 {
+  animation-delay: 250ms;
+}
+
+@keyframes introWordEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ─── Phase 3: "Muhammed K" Block Sweep ─── */
+.intro-name-stage {
+  grid-area: 1 / 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08em 0.18em;
+  opacity: 0;
+}
+
+.intro-overlay.is-name .intro-name-stage,
+.intro-overlay.is-lifting .intro-name-stage {
+  opacity: 1;
+}
+
+.intro-name-text {
+  display: inline-block;
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-size: clamp(1.55rem, 6.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--intro-ink);
+  opacity: 0;
+}
+
+.intro-overlay.is-name .intro-name-text,
+.intro-overlay.is-lifting .intro-name-text {
+  animation: introNameReveal 360ms linear forwards;
+}
+
+@keyframes introNameReveal {
+  0%, 48% {
+    opacity: 0;
+  }
+  50%, 100% {
+    opacity: 1;
+  }
+}
+
+.intro-name-block {
+  position: absolute;
+  inset: 0;
+  background-color: var(--intro-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.intro-overlay.is-name .intro-name-block {
+  animation: introBlockSweep 380ms var(--intro-ease-sweep) forwards;
+}
+
+@keyframes introBlockSweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  48% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  52% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay {
+    display: none;
+  }
+}
