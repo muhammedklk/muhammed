@@ -139,10 +139,11 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="about-skills-cards-grid reveal-stagger">
+          <div className="about-skills-cards-grid">
             
             {/* Card 01: Design & UI/UX */}
-            <div className="about-matrix-card">
+            <div className="reveal-card">
+              <div className="about-matrix-card">
               <div className="about-card-window-header">
                 <div className="about-window-dots">
                   <span className="dot red" />
@@ -178,10 +179,12 @@ export default function AboutPage() {
               <div className="about-card-footer-caption">
                 Figma, Photoshop, Interface Systems
               </div>
+              </div>
             </div>
 
             {/* Card 02: Frontend Development */}
-            <div className="about-matrix-card">
+            <div className="reveal-card reveal-card--d1">
+              <div className="about-matrix-card">
               <div className="about-card-window-header">
                 <div className="about-window-dots">
                   <span className="dot red" />
@@ -218,10 +221,12 @@ export default function AboutPage() {
               <div className="about-card-footer-caption">
                 HTML5, CSS3, JS, React, GSAP, GitHub
               </div>
+              </div>
             </div>
 
             {/* Card 03: Soft Skills & Mindset */}
-            <div className="about-matrix-card">
+            <div className="reveal-card reveal-card--d2">
+              <div className="about-matrix-card">
               <div className="about-card-window-header">
                 <div className="about-window-dots">
                   <span className="dot red" />
@@ -255,6 +260,7 @@ export default function AboutPage() {
 
               <div className="about-card-footer-caption">
                 Collaboration, Problem Solving & Strategy
+              </div>
               </div>
             </div>
 

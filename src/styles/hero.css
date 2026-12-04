@@ -240,7 +240,18 @@
     0 4px 10px rgba(15, 23, 42, 0.05),
     inset 0 2px 3px rgba(255, 255, 255, 0.95);
   pointer-events: auto;
-  transition: box-shadow 0.25s ease, filter 0.25s ease;
+  transform: rotate(var(--squircle-rot, 0deg)) translate3d(0, 0, 0);
+  animation: heroSquircleFloat var(--squircle-dur, 5.4s) ease-in-out var(--squircle-delay, 0s) infinite;
+  transition: box-shadow 0.25s ease;
+}
+
+@keyframes heroSquircleFloat {
+  0%, 100% {
+    transform: rotate(var(--squircle-rot, 0deg)) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(var(--squircle-rot, 0deg)) translate3d(0, var(--squircle-float-y, -6px), 0);
+  }
 }
 
 .hero-squircle:hover {

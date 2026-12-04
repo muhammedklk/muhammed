@@ -456,6 +456,14 @@
 }
 
 @media (max-width: 767px) {
+  .cta-glow-orb {
+    display: none;
+  }
+  .cta-status-badge,
+  .cta-email-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
   .cta-showcase-section {
     padding: 4.5rem 0;
   }

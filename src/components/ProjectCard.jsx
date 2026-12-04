@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/projects.css';
 
-export default function ProjectCard({ project, allowCaseStudy = false }) {
+export default function ProjectCard({ project, index = 0, allowCaseStudy = false }) {
+  const delayClass = index % 2 === 1 ? 'reveal-card--d1' : '';
   // Extract clean editorial tags matching reference (e.g. [SaaS] [Dashboard Design])
   const displayTags = React.useMemo(() => {
     const tags = [];
@@ -58,7 +59,7 @@ export default function ProjectCard({ project, allowCaseStudy = false }) {
   );
 
   return (
-    <div className="project-card-wrapper">
+    <div className={`project-card-wrapper reveal-card ${delayClass}`.trim()}>
       {project.liveUrl ? (
         <a
           href={project.liveUrl}

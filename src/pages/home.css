@@ -1010,6 +1010,17 @@ h2.about-editorial-statement,
 }
 
 @media (max-width: 768px) {
+  .service-bento-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .service-subtag {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .service-bento-card::after {
+    display: none;
+  }
   .about-floating-badge {
     right: 8px;
     bottom: 8px;

@@ -14,9 +14,13 @@ export default function Navbar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  // Detect scroll for subtle shadow enhancement
+  // Detect scroll for subtle shadow enhancement (avoid unnecessary state updates)
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const next = window.scrollY > 20;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);

@@ -83,7 +83,7 @@ export default function WorksPage() {
         <div className="container">
           {viewMode === 'grid' ? (
             /* ── Balanced 2-Column Gallery Grid (All 8 Projects) ── */
-            <div className="row g-4 works-gallery-grid reveal-stagger">
+            <div className="row g-4 works-gallery-grid">
               {projects.map((project, idx) => (
                 <div key={project.id} className="col-lg-6 col-12">
                   <ProjectCard project={project} index={idx} />

@@ -50,6 +50,36 @@
   transform: scale(1) translateY(0);
 }
 
+/* ─── 3b. Individual Card Reveal Animation (GPU-only transform + opacity) ─── */
+.reveal-card {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0) scale(0.985);
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-card.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.reveal-card--d1 { transition-delay: 80ms; }
+.reveal-card--d2 { transition-delay: 160ms; }
+
+@media (max-width: 767px) {
+  .reveal-card {
+    transform: translate3d(0, 22px, 0) scale(0.99);
+    transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-card--d1,
+  .reveal-card--d2 {
+    transition-delay: 0ms;
+  }
+}
+
 /* ─── 4. Subtitle / Badge Subtle Reveal ─── */
 .reveal-subtle {
   opacity: 0;
@@ -297,12 +327,35 @@
   animation: textShimmerFlow 6s ease-in-out infinite !important;
 }
 
-/* ─── 16. Respect User Reduced-Motion Preferences ─── */
+/* ─── 16. Mobile Performance & Reduced-Motion Preferences ─── */
+@media (max-width: 991px) {
+  .reveal-blur {
+    filter: none !important;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal-blur.is-revealed {
+    filter: none !important;
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+  }
+  .title-gradient,
+  .hero-title-accent,
+  .services-headline-accent,
+  .works-headline-accent {
+    animation: none !important;
+    background-size: 100% auto !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-up,
   .reveal-on-scroll,
   .reveal-blur,
   .reveal-scale,
+  .reveal-card,
   .reveal-subtle,
   .reveal-stagger > * {
     opacity: 1 !important;

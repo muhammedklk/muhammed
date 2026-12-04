@@ -699,6 +699,23 @@
   }
 }
 
+@media (max-width: 768px) {
+  .about-skills-matrix-section::before,
+  .about-skills-matrix-section::after {
+    display: none;
+  }
+  .about-matrix-card,
+  .about-photo-badge-top,
+  .about-photo-badge-bottom,
+  .about-matrix-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .about-matrix-card {
+    background: #ffffff;
+  }
+}
+
 @media (max-width: 380px) {
   .simple-about-page {
     padding: 5rem 0 3.5rem;

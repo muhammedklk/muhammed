@@ -17,18 +17,18 @@ export function MKChatbotIcon({ size = 22, className = '' }) {
     >
       <defs>
         <linearGradient id={`gradMain_${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#4F46E5" />
-          <stop offset="35%" stopColor="#7C5CE1" />
-          <stop offset="70%" stopColor="#9333EA" />
+          <stop offset="0%" stopColor="#0f296b" />
+          <stop offset="35%" stopColor="#1446ff" />
+          <stop offset="70%" stopColor="#2563eb" />
           <stop offset="100%" stopColor="#38BDF8" />
         </linearGradient>
         <linearGradient id={`gradInner_${uid}`} x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#60A5FA" />
-          <stop offset="50%" stopColor="#C084FC" />
+          <stop offset="0%" stopColor="#2563eb" />
+          <stop offset="50%" stopColor="#60a5fa" />
           <stop offset="100%" stopColor="#FFFFFF" />
         </linearGradient>
         <filter id={`glow_${uid}`} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#7C5CE1" floodOpacity="0.35" />
+          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#1446ff" floodOpacity="0.32" />
         </filter>
       </defs>
       <path 
@@ -39,7 +39,7 @@ export function MKChatbotIcon({ size = 22, className = '' }) {
       <circle cx="14" cy="14" r="4.2" fill="#FFFFFF" fillOpacity="0.95" />
       <circle cx="14" cy="14" r="2.6" fill={`url(#gradInner_${uid})`} />
       <circle cx="22.5" cy="5.5" r="1.6" fill="#38BDF8" />
-      <circle cx="5.5" cy="22.5" r="1.2" fill="#A855F7" />
+      <circle cx="5.5" cy="22.5" r="1.2" fill="#2563eb" />
     </svg>
   );
 }
