@@ -1,24 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../styles/preloader.css';
 
-export const PRELOADER_SESSION_KEY = 'portfolio_preloader_seen';
-
-export function safeGetSessionFlag(key) {
-  try {
-    return window.sessionStorage.getItem(key) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-export function safeSetSessionFlag(key, value) {
-  try {
-    window.sessionStorage.setItem(key, value);
-  } catch {
-    // Ignore storage errors in restricted browsing contexts
-  }
-}
-
 export function prefersReducedMotion() {
   try {
     return (
@@ -38,13 +20,13 @@ export function shouldSkipPreloader() {
   return false;
 }
 
-// Timing constants (ms) — total sequence ~1.86s
+// Timing constants (ms) — gives ~720ms static hold on the final name + role
 const TIMING = {
-  WORDS_EXIT_AT: 780,
-  NAME_REVEAL_AT: 960,
-  CURTAIN_LIFT_AT: 1520,
-  COMPLETE_AT: 1860,
-  FAILSAFE_AT: 2500,
+  WORDS_EXIT_AT: 660,
+  NAME_REVEAL_AT: 840,
+  CURTAIN_LIFT_AT: 1920,
+  COMPLETE_AT: 2280,
+  FAILSAFE_AT: 2900,
 };
 
 export default function Preloader({ onRevealStart, onComplete }) {
@@ -65,7 +47,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
       }
       if (!completedRef.current) {
         completedRef.current = true;
-        safeSetSessionFlag(PRELOADER_SESSION_KEY, 'true');
         onCompleteRef.current?.();
       }
     };
@@ -92,7 +73,6 @@ export default function Preloader({ onRevealStart, onComplete }) {
     timers.push(
       window.setTimeout(() => {
         setPhase('lifting');
-        safeSetSessionFlag(PRELOADER_SESSION_KEY, 'true');
         if (!revealStartedRef.current) {
           revealStartedRef.current = true;
           onRevealStartRef.current?.();
@@ -106,7 +86,7 @@ export default function Preloader({ onRevealStart, onComplete }) {
       }, TIMING.COMPLETE_AT)
     );
 
-    // Safety fallback so the overlay always clears even if a frame is delayed
+    // Safety fallback so the overlay always clears even if interrupted
     timers.push(
       window.setTimeout(() => {
         finishImmediately();
@@ -133,22 +113,36 @@ export default function Preloader({ onRevealStart, onComplete }) {
         <div className="intro-words-mask" aria-hidden="true">
           <div className="intro-words-line">
             <span className="intro-word-clip">
-              <span className="intro-word intro-word--1">Design.</span>
+              <span className="intro-word-exit intro-word-exit--1">
+                <span className="intro-word intro-word--1">Design.</span>
+              </span>
             </span>
             <span className="intro-word-clip">
-              <span className="intro-word intro-word--2">Build.</span>
+              <span className="intro-word-exit intro-word-exit--2">
+                <span className="intro-word intro-word--2">Build.</span>
+                <span className="intro-word-rule" />
+              </span>
             </span>
             <span className="intro-word-clip">
-              <span className="intro-word intro-word--3">Refine.</span>
+              <span className="intro-word-exit intro-word-exit--3">
+                <span className="intro-word intro-word--3">Refine.</span>
+              </span>
             </span>
           </div>
         </div>
 
-        <div className="intro-name-stage" aria-hidden="true">
-          <span className="intro-name-text">Muhammed K</span>
-          <span className="intro-name-block" />
+        <div className="intro-identity-stack" aria-hidden="true">
+          <div className="intro-name-stage">
+            <span className="intro-name-text">Muhammed K</span>
+            <span className="intro-name-block" />
+          </div>
+          <div className="intro-role-mask">
+            <span className="intro-role-text">UI/UX Designer · Front-End Developer</span>
+          </div>
         </div>
       </div>
+
+      <span className="intro-curtain-edge" aria-hidden="true" />
     </div>
   );
 }
