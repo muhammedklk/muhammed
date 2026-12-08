@@ -1,0 +1,218 @@
+const $ = selector => document.querySelector(selector);
+const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+const header=$('header');
+if(header){const stick=()=>header.classList.toggle('stuck',scrollY>8);stick();addEventListener('scroll',stick,{passive:true})}
+const gallery=$('.projects');
+const views=document.querySelectorAll('[data-view]');
+views.forEach(btn=>btn.onclick=()=>{gallery.classList.toggle('list',btn.dataset.view==='list');views.forEach(b=>b.setAttribute('aria-pressed',b===btn))});
+const menu=$('.menu');
+function setMenu(open){menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');$('#nav').classList.toggle('show',open)}
+menu.onclick=()=>setMenu(menu.getAttribute('aria-expanded')!=='true');
+document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){setMenu(false);menu.focus()}});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('.motion');
+let paused=false;
+function motion(stop){
+ paused=stop;document.documentElement.classList.toggle('paused',paused);
+ if(toggle){toggle.title=stop?'Play animations':'Pause animations';toggle.setAttribute('aria-label',toggle.title);toggle.innerHTML=icon(stop?'play':'pause');}
+ if(stop)document.querySelectorAll('.reveal').forEach(el=>el.getAnimations().forEach(a=>a.finish()));
+}
+motion(reduce.matches);reduce.addEventListener('change',()=>motion(reduce.matches));if(toggle)toggle.onclick=()=>motion(!paused);
+const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{
+ if(!entry.isIntersecting)return;
+ reveal.unobserve(entry.target);
+ if(!paused)entry.target.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.7,.25,1)'});
+}),{rootMargin:'0px 0px 35px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>reveal.observe(el));
+let timer;
+if($('.copy'))$('.copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('.email').textContent);$('.feedback').textContent='Email copied'}
+ catch{const range=document.createRange();range.selectNodeContents($('.email'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);$('.feedback').textContent='Address selected. Copy to clipboard.'}
+ clearTimeout(timer);timer=setTimeout(()=>$('.feedback').textContent='',3500);
+};
+const india=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
+function clock(){$('time').textContent=india.format(new Date())+' IST'}clock();setInterval(clock,15000);$('#year').textContent=new Date().getFullYear();
+const filters=document.querySelectorAll('[data-group]');
+filters.forEach(filter=>filter.onclick=()=>{
+ const group=filter.dataset.group;
+ filters.forEach(b=>b.setAttribute('aria-pressed',filter===b));
+ let total=0;
+ document.querySelectorAll('.project').forEach(a=>{
+   a.hidden=group!=='All'&&a.dataset.category!==group;
+   if(!a.hidden)total++;
+ });
+ $('#count').textContent=total+' '+(total===1?'project':'projects');
+});
+const form=$('form');
+if(form){
+ form.onsubmit=event=>{
+   event.preventDefault();
+   const fields=new FormData(form), subject='Project enquiry — '+fields.get('service');
+   const message='Hi Muhammed,\n\n'+fields.get('details').trim()+'\n\n'+fields.get('name').trim()+'\n'+fields.get('email').trim();
+   const wa=event.submitter?.value==='whatsapp';
+   const url=wa?'https://wa.me/919656216086?text='+encodeURIComponent(subject+'\n\n'+message):'mailto:muhammedklkm@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message);
+   if(wa)window.open(url,'_blank','noopener,noreferrer');else location.href=url;
+   $('form .note').textContent=wa?'Review your draft in WhatsApp before sending.':'Send from your email app. If it didn’t open, copy the address above and paste your brief into a new email.';
+ };
+}
+const stage=$('#tools-stage');
+if(stage){
+ const tools=[
+  ['figma','Figma'],['photoshop','Adobe Photoshop'],['canva','Canva'],['html5','HTML5'],
+  ['css3','CSS3'],['javascript','JavaScript'],['react','React'],['antigravity','Antigravity'],
+  ['chatgpt','ChatGPT'],['gemini','Gemini'],['claude','Claude'],['notion','Notion'],
+  ['codex','Codex'],['git','Git'],['github','GitHub'],['vercel','Vercel']
+ ];
+ const pearls=tools.map(([id,name],i)=>{
+  const el=document.createElement('button');
+  el.type='button';el.className='pearl';el.dataset.id=id;
+  el.setAttribute('aria-label',name);el.title=name;
+  const img=document.createElement('img');
+  img.src=`assets/tools/${id}.svg`;img.alt='';img.draggable=false;
+  el.appendChild(img);stage.appendChild(el);
+  return{el,x:0,y:0,vx:0,vy:0,r:26,ang:0,i};
+ });
+ let W=0,H=0,ready=false,raf=0,inView=true,idle=0;
+ const ptr={active:false,x:0,y:0,vx:0,vy:0,drag:null};
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ function placeInitial(){
+  const cols=4,stepX=(W-48)/cols,r=pearls[0].r;
+  pearls.forEach((p,idx)=>{
+   const row=Math.floor(idx/cols),col=idx%cols;
+   p.x=clamp(24+stepX*(col+.5)+(row%2?8:-8)+(idx%3-1)*4,p.r+12,W-p.r-12);
+   p.y=clamp(H-28-(3-row)*(r*2.05)-(col%2?6:0),p.r+12,H-p.r-12);
+   p.vx=0;p.vy=0;p.ang=0;
+  });
+ }
+ function measure(){
+  W=stage.clientWidth;H=stage.clientHeight;
+  if(!W||!H)return;
+  const D=Math.round(clamp(Math.min(W,H)*.165,42,60));
+  stage.style.setProperty('--ps',D+'px');
+  pearls.forEach(p=>p.r=D/2);
+  if(!ready){placeInitial();ready=true}
+  pearls.forEach(constrain);
+  draw();
+ }
+ function constrain(p){
+  const pad=12,r=p.r,rBot=Math.min(W*.36,H*.42);
+  const minX=pad+r,maxX=W-pad-r,minY=pad+r,maxY=H-pad-r;
+  if(p.x<minX){p.x=minX;if(p.vx<0)p.vx*=-.42}
+  else if(p.x>maxX){p.x=maxX;if(p.vx>0)p.vx*=-.42}
+  if(p.y<minY){p.y=minY;if(p.vy<0)p.vy*=-.42}
+  else if(p.y>maxY){p.y=maxY;if(p.vy>0)p.vy*=-.32;p.vx*=.92}
+  const cy=H-pad-rBot,lim=Math.max(4,rBot-r);
+  const cxL=pad+rBot,cxR=W-pad-rBot;
+  if(p.x<cxL&&p.y>cy){
+   const dx=p.x-cxL,dy=p.y-cy,d=Math.hypot(dx,dy);
+   if(d>lim){const nx=dx/d,ny=dy/d;p.x=cxL+nx*lim;p.y=cy+ny*lim;const vn=p.vx*nx+p.vy*ny;if(vn>0){p.vx-=1.32*vn*nx;p.vy-=1.32*vn*ny;p.vx*=.95}}
+  }else if(p.x>cxR&&p.y>cy){
+   const dx=p.x-cxR,dy=p.y-cy,d=Math.hypot(dx,dy);
+   if(d>lim){const nx=dx/d,ny=dy/d;p.x=cxR+nx*lim;p.y=cy+ny*lim;const vn=p.vx*nx+p.vy*ny;if(vn>0){p.vx-=1.32*vn*nx;p.vy-=1.32*vn*ny;p.vx*=.95}}
+  }
+ }
+ function draw(){
+  pearls.forEach(p=>{
+   const sc=p===ptr.drag?' scale(1.1)':'';
+   p.el.style.transform=`translate3d(${(p.x-p.r).toFixed(1)}px,${(p.y-p.r).toFixed(1)}px,0) rotate(${p.ang.toFixed(1)}deg)${sc}`;
+  });
+ }
+ function tick(){
+  raf=0;
+  if(!W||!H||document.hidden||!inView)return;
+  if(paused&&!ptr.drag){draw();return}
+  let speed=0;
+  for(const p of pearls){
+   if(p===ptr.drag){
+    const tx=clamp(ptr.x,p.r+12,W-p.r-12),ty=clamp(ptr.y,p.r+12,H-p.r-12);
+    p.vx=(tx-p.x)*.42;p.vy=(ty-p.y)*.42;p.x+=p.vx;p.y+=p.vy;
+   }else{
+    p.vy+=.36;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;
+   }
+  }
+  for(let k=0;k<4;k++){
+   for(let i=0;i<pearls.length;i++){
+    for(let j=i+1;j<pearls.length;j++){
+     const a=pearls[i],b=pearls[j],dx=b.x-a.x,dy=b.y-a.y;
+     let d=Math.hypot(dx,dy);const minD=a.r+b.r+2;
+     if(d<minD){
+      if(d<.001){d=.001}
+      const nx=dx/d,ny=dy/d,ov=minD-d;
+      if(a===ptr.drag){b.x+=nx*ov;b.y+=ny*ov}
+      else if(b===ptr.drag){a.x-=nx*ov;a.y-=ny*ov}
+      else{a.x-=nx*ov*.5;a.y-=ny*ov*.5;b.x+=nx*ov*.5;b.y+=ny*ov*.5}
+      if(k===0){
+       const rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny;
+       if(vn<0){
+        const imp=vn*1.32*.5;
+        if(a!==ptr.drag){a.vx+=imp*nx;a.vy+=imp*ny}
+        if(b!==ptr.drag){b.vx-=imp*nx;b.vy-=imp*ny}
+       }
+      }
+     }
+    }
+   }
+   pearls.forEach(constrain);
+  }
+  for(const p of pearls){
+   const tAng=clamp(p.vx*1.5,-13,13);
+   p.ang+=(tAng-p.ang)*.18;
+   speed+=Math.abs(p.vx)+Math.abs(p.vy)+Math.abs(p.ang)*.05;
+  }
+  draw();
+  if(!ptr.drag&&!ptr.active&&speed<.12){idle++}else{idle=0}
+  if(idle<28)raf=requestAnimationFrame(tick);
+ }
+ function wake(){idle=0;if(!raf&&inView&&!document.hidden)raf=requestAnimationFrame(tick)}
+ const rel=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ function brush(mx,my,mvx,mvy,boost=1){
+  for(const p of pearls){
+   if(p===ptr.drag)continue;
+   const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy),reach=p.r+28;
+   if(d<reach){
+    const f=(1-d/reach)*boost;
+    const nx=d>.5?dx/d:0,ny=d>.5?dy/d:-1;
+    p.vx=clamp(p.vx+nx*f*2.4+mvx*.24*f,-14,14);
+    p.vy=clamp(p.vy+ny*f*2.2+mvy*.24*f,-14,14);
+   }
+  }
+ }
+ stage.addEventListener('pointerdown',e=>{
+  const [mx,my]=rel(e);ptr.x=mx;ptr.y=my;ptr.vx=0;ptr.vy=0;ptr.active=true;
+  const hitEl=e.target.closest('.pearl');
+  let hit=hitEl?pearls.find(p=>p.el===hitEl):null;
+  if(!hit)hit=pearls.find(p=>Math.hypot(p.x-mx,p.y-my)<=p.r+4)||null;
+  if(hit){ptr.drag=hit;hit.el.classList.add('dragging');stage.setPointerCapture(e.pointerId)}
+  else{brush(mx,my,0,-3,1.5)}
+  wake();
+ });
+ stage.addEventListener('pointermove',e=>{
+  const [mx,my]=rel(e);
+  ptr.vx=clamp(mx-ptr.x,-18,18);ptr.vy=clamp(my-ptr.y,-18,18);
+  ptr.x=mx;ptr.y=my;ptr.active=true;
+  if(!ptr.drag)brush(mx,my,ptr.vx,ptr.vy,1);
+  wake();
+ });
+ const endDrag=()=>{
+  if(ptr.drag){
+   ptr.drag.vx=clamp(ptr.vx*.72,-14,14);ptr.drag.vy=clamp(ptr.vy*.72,-14,14);
+   ptr.drag.el.classList.remove('dragging');ptr.drag=null;
+  }
+  wake();
+ };
+ stage.addEventListener('pointerup',endDrag);
+ stage.addEventListener('pointercancel',endDrag);
+ stage.addEventListener('pointerleave',()=>{ptr.active=false});
+ stage.addEventListener('keydown',e=>{
+  const el=e.target.closest('.pearl');if(!el)return;
+  const p=pearls.find(item=>item.el===el);if(!p)return;
+  const map={ArrowLeft:[-6,-2],ArrowRight:[6,-2],ArrowUp:[0,-8],ArrowDown:[0,5]};
+  const d=map[e.key];if(!d)return;
+  e.preventDefault();p.vx+=d[0];p.vy+=d[1];wake();
+ });
+ new ResizeObserver(measure).observe(stage);
+ new IntersectionObserver(([e])=>{inView=e.isIntersecting;if(inView)wake()}).observe(stage);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+ if(toggle)toggle.addEventListener('click',()=>{if(!paused)wake()});
+ measure();wake();
+}
