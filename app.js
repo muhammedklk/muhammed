@@ -12,18 +12,73 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){setMenu(false);menu.focus()}});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('.motion');
 let paused=false;
+const animNodes=[...document.querySelectorAll('.reveal,.reveal-text')];
+document.querySelectorAll('.tool-group').forEach(g=>g.querySelectorAll('.tool').forEach((t,idx)=>{t.style.transitionDelay=Math.min(idx*36,220)+'ms'}));
 function motion(stop){
  paused=stop;document.documentElement.classList.toggle('paused',paused);
  if(toggle){toggle.title=stop?'Play animations':'Pause animations';toggle.setAttribute('aria-label',toggle.title);toggle.innerHTML=icon(stop?'play':'pause');}
- if(stop)document.querySelectorAll('.reveal').forEach(el=>el.getAnimations().forEach(a=>a.finish()));
+ if(stop){
+  animNodes.forEach(el=>{el.style.transitionDelay='';el.classList.add('in');el.getAnimations().forEach(a=>a.finish())});
+  document.querySelectorAll('.accordion details').forEach(d=>d.getAnimations().forEach(a=>a.finish()));
+ }
 }
 motion(reduce.matches);reduce.addEventListener('change',()=>motion(reduce.matches));if(toggle)toggle.onclick=()=>motion(!paused);
-const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{
- if(!entry.isIntersecting)return;
- reveal.unobserve(entry.target);
- if(!paused)entry.target.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.7,.25,1)'});
-}),{rootMargin:'0px 0px 35px 0px'});
-document.querySelectorAll('.reveal').forEach(el=>reveal.observe(el));
+if(!paused)document.documentElement.classList.add('anim-on');
+const reveal=new IntersectionObserver(entries=>{
+ let batch=0;
+ entries.forEach(entry=>{
+  if(!entry.isIntersecting)return;
+  reveal.unobserve(entry.target);
+  if(paused){entry.target.classList.add('in');return}
+  const rect=entry.target.getBoundingClientRect();
+  const delay=rect.top>window.innerHeight*.35?Math.min(batch*65,240):Math.min(batch*45,160);
+  batch++;
+  entry.target.style.transitionDelay=delay+'ms';
+  entry.target.classList.add('in');
+  setTimeout(()=>{entry.target.style.transitionDelay=''},850+delay);
+ });
+},{rootMargin:'0px 0px 20px 0px',threshold:0.02});
+requestAnimationFrame(()=>{
+ animNodes.forEach(el=>{
+  if(paused){el.classList.add('in');return}
+  reveal.observe(el);
+ });
+});
+// Smooth FAQ & Accordion open/close animations
+document.querySelectorAll('.accordion details').forEach(details=>{
+ const summary=details.querySelector('summary');
+ if(!summary)return;
+ let activeAnim=null,bodyAnim=null;
+ summary.addEventListener('click',e=>{
+  if(paused||reduce.matches)return;
+  e.preventDefault();
+  if(activeAnim){activeAnim.cancel();activeAnim=null}
+  if(bodyAnim){bodyAnim.cancel();bodyAnim=null}
+  const content=details.querySelector('p');
+  const ease='cubic-bezier(.22,.78,.2,1)';
+  if(!details.open||details.classList.contains('closing')){
+   details.classList.remove('closing');
+   const startH=details.offsetHeight;
+   details.style.height=startH+'px';
+   details.style.overflow='hidden';
+   details.open=true;
+   const endH=details.scrollHeight;
+   activeAnim=details.animate([{height:startH+'px'},{height:endH+'px'}],{duration:400,easing:ease});
+   if(content)bodyAnim=content.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,delay:40,easing:ease,fill:'both'});
+   activeAnim.onfinish=()=>{activeAnim=null;details.style.height='';details.style.overflow='';if(bodyAnim){bodyAnim.cancel();bodyAnim=null}};
+   activeAnim.oncancel=()=>{details.style.height='';details.style.overflow=''};
+  }else{
+   details.classList.add('closing');
+   const startH=details.offsetHeight,endH=summary.offsetHeight;
+   details.style.height=startH+'px';
+   details.style.overflow='hidden';
+   activeAnim=details.animate([{height:startH+'px'},{height:endH+'px'}],{duration:340,easing:ease});
+   if(content)bodyAnim=content.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-6px)'}],{duration:220,easing:ease,fill:'forwards'});
+   activeAnim.onfinish=()=>{activeAnim=null;details.open=false;details.classList.remove('closing');details.style.height='';details.style.overflow='';if(bodyAnim){bodyAnim.cancel();bodyAnim=null}};
+   activeAnim.oncancel=()=>{details.classList.remove('closing');details.style.height='';details.style.overflow=''};
+  }
+ });
+});
 let timer;
 if($('.copy'))$('.copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('.email').textContent);$('.feedback').textContent='Email copied'}
