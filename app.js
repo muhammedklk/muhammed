@@ -1,5 +1,22 @@
 const $ = selector => document.querySelector(selector);
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+
+// Track internal navigation clicks so page changes stay instant while first visits & reloads show preloader
+document.addEventListener('click',e=>{
+ if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest('a[href]');
+ if(!a||a.hasAttribute('download')||(a.target&&a.target!=='_self'))return;
+ const href=a.getAttribute('href')||'';
+ if(!href||href.startsWith('#')||href.startsWith('mailto:')||href.startsWith('tel:')||href.startsWith('javascript:'))return;
+ try{
+  const url=new URL(href,location.href);
+  const sameHost=url.protocol==='file:'?location.protocol==='file:':url.origin===location.origin;
+  if(sameHost&&(url.pathname!==location.pathname||url.search!==location.search)){
+   sessionStorage.setItem('mk_nav',String(Date.now()));
+  }
+ }catch(err){}
+});
+
 const header=$('header');
 if(header){const stick=()=>header.classList.toggle('stuck',scrollY>8);stick();addEventListener('scroll',stick,{passive:true})}
 const gallery=$('.projects');
@@ -383,3 +400,226 @@ if(serviceStage){
   drawSky();wakeSky();
  }
 }
+
+// Light pixel-art CRT preloader harmonized with hero meadow animation
+(() => {
+ window.__mkPre = true;
+ const root = document.documentElement;
+ const pre = $('#pre');
+ if (!pre) { root.classList.remove('pre-lock'); return; }
+ if (root.classList.contains('no-pre') || reduce.matches || document.hidden) {
+  root.classList.remove('pre-lock');
+  root.classList.add('no-pre');
+  pre.remove();
+  return;
+ }
+
+ const lockedNodes = [...document.querySelectorAll('body > header, body > main, body > footer')];
+ lockedNodes.forEach(el => { if ('inert' in el) el.inert = true; });
+ addEventListener('pageshow', ev => { if (ev.persisted) dismiss(true); }, { once: true });
+
+ const canvas = pre.querySelector('.pre-canvas');
+ const pctx = canvas ? canvas.getContext('2d') : null;
+ const fill = $('#pre-fill');
+ const U = 4, PRE_MS = 2150; // 60x43 crisp pixel grid on 240x172 canvas
+ let rafId = 0, done = false, failTimer = 0;
+
+ const px = (x, y, w, h, col) => {
+  pctx.fillStyle = col;
+  pctx.fillRect(Math.round(x) * U, Math.round(y) * U, Math.round(w) * U, Math.round(h) * U);
+ };
+
+ const drawScene = t => {
+  if (!pctx) return;
+  pctx.clearRect(0, 0, canvas.width, canvas.height);
+  const p = Math.min(1, Math.max(0, t / PRE_MS));
+
+  // Soft pixel sky clouds (drifting gently)
+  const driftA = Math.sin(t * 0.0018) * 1.5;
+  const drawCloud = (cx, cy) => {
+   const bx = Math.round(cx + driftA);
+   px(bx + 2, cy, 5, 1, '#fff');
+   px(bx + 1, cy + 1, 8, 1, '#fff');
+   px(bx, cy + 2, 11, 2, '#fff');
+   px(bx + 1, cy + 3, 9, 1, '#e1f2fd');
+  };
+  drawCloud(5, 6);
+  drawCloud(43, 8);
+  drawCloud(25, 2);
+
+  // Twinkling sky pixel stars (#fffcd7 / #ffd449)
+  const stars = [[13, 15, 0], [47, 17, 1.4], [10, 26, 2.7], [51, 27, 4.1]];
+  stars.forEach(([sx, sy, ph], idx) => {
+   const pulse = Math.sin(t * 0.0065 + ph);
+   if (pulse > -0.15) {
+    const col = idx % 2 ? '#ffd449' : '#fffcd7';
+    px(sx, sy, 1, 1, col);
+    if (pulse > 0.45) {
+     px(sx - 1, sy, 3, 1, col);
+     px(sx, sy - 1, 1, 3, col);
+    }
+   }
+  });
+
+  // Sunlit meadow grass mound beneath retro CRT
+  px(9, 39, 42, 2, '#82d640');
+  px(6, 40, 48, 2, '#62b830');
+  px(12, 38, 36, 1, '#9be252');
+  // Tiny meadow pixel flowers
+  px(13, 38, 1, 1, '#fff'); px(12, 38, 1, 1, '#ffd449');
+  px(45, 38, 1, 1, '#ff7119'); px(46, 39, 1, 1, '#fff');
+  px(17, 40, 1, 1, '#70e4ff');
+
+  // Ground shadow under computer & keyboard
+  px(19, 34, 23, 2, '#438c26');
+  px(15, 37, 29, 2, '#438c26');
+
+  // Retro orange Macintosh-style CRT computer
+  // Top & left casing body
+  px(20, 10, 18, 24, '#fa5e1d');
+  px(21, 9, 16, 1, '#ff8d3d');   // top crown chamfer
+  px(20, 10, 17, 1, '#ffa054');  // top sunlight rim
+  px(20, 11, 1, 22, '#ff7d2e');  // left highlight edge
+  // Handle slot near top crown
+  px(25, 11, 8, 1, '#d1430c');
+  // Right 3D side casing & vents
+  px(38, 10, 2, 23, '#cf4108');
+  px(37, 10, 1, 24, '#e34c0f');
+  px(39, 25, 1, 1, '#8c2803');
+  px(39, 27, 1, 1, '#8c2803');
+  px(39, 29, 1, 1, '#8c2803');
+  // Bottom chin seam
+  px(20, 32, 18, 1, '#d9480d');
+  // Floppy disk drive slot
+  px(30, 29, 6, 1, '#252c30');
+  px(32, 28, 2, 1, '#cf4108');
+
+  // Glowing power LED (#adff49 / #efefab)
+  const ledOn = p > 0.05;
+  if (ledOn) {
+   px(22, 29, 1, 1, '#adff49');
+   if (p > 0.14) px(22, 29, 1, 1, '#efefab');
+  } else {
+   px(22, 29, 1, 1, '#612107');
+  }
+
+  // CRT Screen recess bezel
+  px(21, 13, 16, 13, '#cf4108');
+  px(22, 13, 14, 12, '#1d2326');
+  // Subtle screen glass sheen top-left
+  px(23, 14, 2, 1, '#2e383d');
+  px(23, 15, 1, 1, '#2e383d');
+
+  // CRT animated screen content
+  if (p < 0.14) {
+   // Power-on CRT horizontal scanline expansion
+   const span = Math.max(2, Math.round((p / 0.14) * 10));
+   const sx = Math.round(29 - span / 2);
+   px(sx, 19, span, 1, '#fff19d');
+  } else if (p < 0.50) {
+   // Blinking happy pixel eyes & smile (#fff19d)
+   const blink = p > 0.30 && p < 0.37;
+   if (blink) {
+    px(25, 18, 2, 1, '#fff19d');
+    px(31, 18, 2, 1, '#fff19d');
+   } else {
+    px(26, 16, 1, 3, '#fff19d');
+    px(31, 16, 1, 3, '#fff19d');
+   }
+   px(26, 20, 1, 1, '#ffd449');
+   px(31, 20, 1, 1, '#ffd449');
+   px(27, 21, 4, 1, '#fff19d');
+  } else {
+   // Blooming orange & pale-yellow pixel heart motif (matches scene.js)
+   const beat = (p > 0.62 && p < 0.74) || (p > 0.80 && p < 0.90);
+   const ox = 25, oy = beat ? 15 : 16;
+   px(ox + 1, oy, 2, 1, '#ff7119'); px(ox + 5, oy, 2, 1, '#ff7119');
+   px(ox, oy + 1, 4, 1, '#ff7119'); px(ox + 4, oy + 1, 4, 1, '#ff7119');
+   px(ox, oy + 2, 8, 1, '#ff8e47');
+   px(ox + 1, oy + 3, 6, 1, '#ff9f78');
+   px(ox + 2, oy + 4, 4, 1, '#ff7119');
+   px(ox + 3, oy + 5, 2, 1, '#ff7119');
+   px(ox + 2, oy + 1, 1, 1, '#fff19d');
+   px(ox + 3, oy + 2, 2, 1, '#fff19d');
+   if (beat) {
+    px(23, 15, 1, 1, '#fffcd7');
+    px(34, 21, 1, 1, '#fffcd7');
+   }
+  }
+
+  // Retro pixel keyboard + coiled mouse
+  px(17, 35, 19, 3, '#fa5e1d');
+  px(18, 35, 17, 2, '#fff5e6');
+  px(19, 35, 1, 1, '#e6cfba'); px(21, 35, 1, 1, '#e6cfba'); px(23, 35, 1, 1, '#e6cfba');
+  px(25, 35, 1, 1, '#e6cfba'); px(27, 35, 1, 1, '#e6cfba'); px(29, 35, 1, 1, '#e6cfba');
+  px(31, 35, 1, 1, '#e6cfba'); px(22, 36, 6, 1, '#d8beaa');
+  // Cord + orange mouse
+  px(36, 36, 2, 1, '#cf4108');
+  px(38, 36, 3, 2, '#fa5e1d');
+  px(38, 35, 2, 1, '#ff9345');
+
+  // Fluttering orange & gold pixel butterfly
+  const bx = Math.round(10 + Math.sin(t * 0.0032) * 3 + p * 4);
+  const by = Math.round(25 - p * 9 + Math.cos(t * 0.0046) * 2);
+  const open = Math.sin(t * 0.022) > -0.25;
+  px(bx, by - 1, 1, 3, '#2c241c');
+  if (open) {
+   px(bx - 2, by - 1, 2, 2, '#ff7119');
+   px(bx + 1, by - 1, 2, 2, '#ff7119');
+   px(bx - 1, by + 1, 1, 1, '#ffd449');
+   px(bx + 1, by + 1, 1, 1, '#ffd449');
+  } else {
+   px(bx - 1, by - 1, 1, 2, '#ffd449');
+   px(bx + 1, by - 1, 1, 2, '#ffd449');
+  }
+ };
+
+ function dismiss(immediate) {
+  if (done) return;
+  done = true;
+  clearTimeout(failTimer);
+  if (rafId) cancelAnimationFrame(rafId);
+  if (fill) fill.style.transform = 'scaleX(1)';
+  lockedNodes.forEach(el => { if ('inert' in el) el.inert = false; });
+  root.classList.remove('pre-lock');
+  if (immediate) {
+   root.classList.add('no-pre');
+   pre.remove();
+   return;
+  }
+  pre.classList.add('pre-hide');
+  let finished = false;
+  const finishRemove = () => {
+   if (finished) return;
+   finished = true;
+   root.classList.add('no-pre');
+   if (pre.parentNode) pre.remove();
+  };
+  pre.addEventListener('transitionend', ev => {
+   if (ev.target === pre && ev.propertyName === 'transform') finishRemove();
+  });
+  setTimeout(finishRemove, 780);
+ }
+
+ const start = performance.now();
+ failTimer = setTimeout(() => dismiss(true), 3400);
+
+ const tick = now => {
+  if (done) return;
+  const elapsed = now - start;
+  const prog = Math.min(1, elapsed / PRE_MS);
+  if (fill) {
+   const eased = 0.05 + 0.95 * (prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2);
+   fill.style.transform = 'scaleX(' + eased.toFixed(4) + ')';
+  }
+  drawScene(elapsed);
+  if (elapsed >= PRE_MS) {
+   dismiss(false);
+   return;
+  }
+  rafId = requestAnimationFrame(tick);
+ };
+
+ drawScene(0);
+ rafId = requestAnimationFrame(tick);
+})();

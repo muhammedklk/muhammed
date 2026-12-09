@@ -195,7 +195,7 @@ function updateSoundUI(){
  soundBtn.innerHTML=soundIcons[on?'on':'off'];
 }
 function syncAudio(){
- const canPlay=!document.hidden&&visible&&(!paused||forceSound)&&!userMuted&&soundWanted&&ac&&ac.state==='running';
+ const canPlay=!document.hidden&&(!paused||forceSound)&&!userMuted&&soundWanted&&ac&&ac.state==='running';
  if(canPlay&&!musicActive){
   musicActive=true;
   const now=ac.currentTime;
