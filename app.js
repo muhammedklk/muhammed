@@ -30,7 +30,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('.motion');
 let paused=false;
 const animNodes=[...document.querySelectorAll('.reveal,.reveal-text')];
-document.querySelectorAll('.tool-group').forEach(g=>g.querySelectorAll('.tool').forEach((t,idx)=>{t.style.transitionDelay=Math.min(idx*36,220)+'ms'}));
+document.querySelectorAll('.tool-group').forEach(g=>g.querySelectorAll('.tool').forEach((t,idx)=>{t.style.transitionDelay=Math.min(idx*42,280)+'ms'}));
 function motion(stop){
  paused=stop;document.documentElement.classList.toggle('paused',paused);
  if(toggle){toggle.title=stop?'Play animations':'Pause animations';toggle.setAttribute('aria-label',toggle.title);toggle.innerHTML=icon(stop?'play':'pause');}
@@ -41,26 +41,48 @@ function motion(stop){
 }
 motion(reduce.matches);reduce.addEventListener('change',()=>motion(reduce.matches));if(toggle)toggle.onclick=()=>motion(!paused);
 if(!paused)document.documentElement.classList.add('anim-on');
+let remainingReveals=new Set(animNodes);
+const showReveal=(el,delay=0)=>{
+ remainingReveals.delete(el);
+ if(paused){el.classList.add('in');return}
+ el.style.transitionDelay=delay+'ms';
+ el.classList.add('in');
+ setTimeout(()=>{el.style.transitionDelay=''},960+delay);
+};
 const reveal=new IntersectionObserver(entries=>{
  let batch=0;
  entries.forEach(entry=>{
   if(!entry.isIntersecting)return;
   reveal.unobserve(entry.target);
-  if(paused){entry.target.classList.add('in');return}
   const rect=entry.target.getBoundingClientRect();
-  const delay=rect.top>window.innerHeight*.35?Math.min(batch*65,240):Math.min(batch*45,160);
+  const delay=rect.top>window.innerHeight*.35?Math.min(batch*95,380):Math.min(batch*65,240);
   batch++;
-  entry.target.style.transitionDelay=delay+'ms';
-  entry.target.classList.add('in');
-  setTimeout(()=>{entry.target.style.transitionDelay=''},850+delay);
+  showReveal(entry.target,delay);
  });
-},{rootMargin:'0px 0px 20px 0px',threshold:0.02});
-requestAnimationFrame(()=>{
- animNodes.forEach(el=>{
-  if(paused){el.classList.add('in');return}
-  reveal.observe(el);
- });
-});
+},{rootMargin:'0px 0px -40px 0px',threshold:0.04});
+const flushBottom=()=>{
+ if(!remainingReveals.size)return;
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-40){
+  let i=0;
+  [...remainingReveals].forEach(el=>{
+   reveal.unobserve(el);
+   showReveal(el,Math.min(i*70,280));
+   i++;
+  });
+  removeEventListener('scroll',flushBottom);
+ }
+};
+const startReveal=()=>{
+ if(paused){animNodes.forEach(el=>showReveal(el,0));return}
+ animNodes.forEach(el=>reveal.observe(el));
+ addEventListener('scroll',flushBottom,{passive:true});
+ flushBottom();
+};
+if(document.documentElement.classList.contains('pre-lock')){
+ addEventListener('mk:prelift',startReveal,{once:true});
+}else{
+ requestAnimationFrame(startReveal);
+}
 // Smooth FAQ & Accordion open/close animations (single item open per accordion)
 document.querySelectorAll('.accordion').forEach(accordion=>{
  const items=[...accordion.querySelectorAll('details')];
@@ -139,7 +161,16 @@ filters.forEach(filter=>filter.onclick=()=>{
  let total=0;
  document.querySelectorAll('.project').forEach(a=>{
    a.hidden=group!=='All'&&a.dataset.category!==group;
-   if(!a.hidden)total++;
+   if(!a.hidden){
+    reveal.unobserve(a);
+    remainingReveals.delete(a);
+    a.classList.add('in');
+    if(!paused&&!reduce.matches){
+     const fx=a.animate([{opacity:0,transform:'translate3d(0,28px,0) scale(.97)'},{opacity:1,transform:'none'}],{duration:520,delay:Math.min(total*70,280),easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+     fx.onfinish=()=>fx.cancel();
+    }
+    total++;
+   }
  });
  $('#count').textContent=total+' '+(total===1?'project':'projects');
 });
@@ -582,6 +613,7 @@ if(serviceStage){
   if (fill) fill.style.transform = 'scaleX(1)';
   lockedNodes.forEach(el => { if ('inert' in el) el.inert = false; });
   root.classList.remove('pre-lock');
+  dispatchEvent(new CustomEvent('mk:prelift'));
   if (immediate) {
    root.classList.add('no-pre');
    pre.remove();
