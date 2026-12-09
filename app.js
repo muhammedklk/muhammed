@@ -29,7 +29,7 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){setMenu(false);menu.focus()}});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),toggle=$('.motion');
 let paused=false;
-const animNodes=[...document.querySelectorAll('.reveal,.reveal-text')];
+const animNodes=[...document.querySelectorAll('.reveal,.reveal-text,.reveal-fade')];
 document.querySelectorAll('.tool-group').forEach(g=>g.querySelectorAll('.tool').forEach((t,idx)=>{t.style.transitionDelay=Math.min(idx*42,280)+'ms'}));
 function motion(stop){
  paused=stop;document.documentElement.classList.toggle('paused',paused);
