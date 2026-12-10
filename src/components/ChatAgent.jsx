@@ -749,7 +749,7 @@ export function ChatAgent() {
                       {msg.chips.map((c, ci) => {
                         const cls = `mk-chip${c.primary ? ' primary' : ''}`;
                         if (c.download) {
-                          return <a key={ci} className={cls} href={c.download} download>{c.label}</a>;
+                          return <a key={ci} className={cls} href={c.download} download="Muhammed-K-CV.pdf">{c.label}</a>;
                         }
                         if (c.href) {
                           return <a key={ci} className={cls} href={c.href} target="_blank" rel="noopener noreferrer">{c.label}</a>;

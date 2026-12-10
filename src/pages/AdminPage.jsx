@@ -513,6 +513,7 @@ export default function AdminPage() {
                   </label>
                 </div>
                 <ImageField label="Hero Meadow Background Artwork" value={draft.home.hero.meadowImage} defaultValue={DEFAULT_CONTENT.home.hero.meadowImage} token={token} onOpenLibrary={openLibrary} onChange={v => updateDraft(d => { d.home.hero.meadowImage = v; })} />
+                <ImageField label="Downloadable CV / Resume PDF" value={draft.global.cvUrl} defaultValue={DEFAULT_CONTENT.global.cvUrl} token={token} acceptPdf onChange={v => updateDraft(d => { d.global.cvUrl = v; })} />
               </div>
 
               <div className="adm-card">
@@ -855,6 +856,7 @@ export default function AdminPage() {
                   <textarea className="adm-textarea" value={draft.about.paragraph2} onChange={e => updateDraft(d => { d.about.paragraph2 = e.target.value; })} />
                 </label>
                 <ImageField label="About Portrait Photo" value={draft.about.portraitImage} defaultValue={DEFAULT_CONTENT.about.portraitImage} token={token} onOpenLibrary={openLibrary} onChange={v => updateDraft(d => { d.about.portraitImage = v; })} />
+                <ImageField label="Downloadable CV / Resume PDF" value={draft.global.cvUrl} defaultValue={DEFAULT_CONTENT.global.cvUrl} token={token} acceptPdf onChange={v => updateDraft(d => { d.global.cvUrl = v; })} />
               </div>
 
               <div className="adm-card">
@@ -1142,6 +1144,16 @@ export default function AdminPage() {
 
           {tab === 'media' && (
             <>
+              <div className="adm-card">
+                <div className="adm-card-head">
+                  <div>
+                    <h2>CV / Resume (PDF Upload)</h2>
+                    <p>Upload your updated CV PDF — updates Hero, About, and Chatbot Download CV links live.</p>
+                  </div>
+                </div>
+                <ImageField label="Active Portfolio CV / Resume PDF" value={draft.global.cvUrl} defaultValue={DEFAULT_CONTENT.global.cvUrl} token={token} acceptPdf onChange={v => updateDraft(d => { d.global.cvUrl = v; })} />
+              </div>
+
               <div className="adm-card">
                 <div className="adm-card-head">
                   <div>

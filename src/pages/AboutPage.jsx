@@ -23,7 +23,7 @@ export function AboutPage() {
           <p className="reveal-text">{about.paragraph2}</p>
           <div className="actions reveal">
             <Link className="pill" to="/contact">{about.ctaLabel}</Link>
-            <a className="cv" href={global.cvUrl || '/assets/Muhammed-K-CV.pdf'} download>
+            <a className="cv" href={global.cvUrl || '/assets/Muhammed-K-CV.pdf'} download="Muhammed-K-CV.pdf">
               <Icon name="download" />{about.cvLabel}
             </a>
           </div>

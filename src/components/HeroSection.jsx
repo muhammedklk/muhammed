@@ -303,7 +303,7 @@ export function HeroSection() {
           <Link className="pill" to="/works">
             <Icon name="grid" />{heroData.primaryBtnLabel}
           </Link>
-          <a className="cv" href={cvUrl} download>
+          <a className="cv" href={cvUrl} download="Muhammed-K-CV.pdf">
             <Icon name="download" />{heroData.secondaryBtnLabel}
           </a>
         </div>

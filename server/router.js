@@ -139,8 +139,10 @@ export async function handleMedia(req, res) {
       if (!id) return sendJson(res, 400, { error: 'Missing media id' });
       const file = await getMediaById(id);
       if (!file) return sendJson(res, 404, { error: 'Media not found' });
+      const safeName = String(file.filename || 'file').replace(/["\r\n]/g, '_');
       res.statusCode = 200;
       res.setHeader('Content-Type', file.contentType);
+      res.setHeader('Content-Disposition', `${query.get('dl') === '1' ? 'attachment' : 'inline'}; filename="${safeName}"`);
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.end(file.buffer);
@@ -159,6 +161,9 @@ export async function handleMedia(req, res) {
         if (!m) return sendJson(res, 400, { error: 'Invalid data URL.' });
         contentType = m[1];
         base64 = m[2];
+      }
+      if (contentType === 'application/octet-stream' && String(filename || '').toLowerCase().endsWith('.pdf')) {
+        contentType = 'application/pdf';
       }
       if (!contentType || !ALLOWED_MIME.has(contentType)) {
         return sendJson(res, 400, { error: 'Unsupported file type. Use PNG, JPG, WebP, GIF, SVG, or PDF.' });

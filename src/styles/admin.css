@@ -79,10 +79,18 @@ body.admin-page {
   flex-direction: column;
 }
 
+@media (min-width: 961px) {
+  .adm-shell {
+    height: 100svh;
+    overflow: hidden;
+  }
+}
+
 .adm-topbar {
   position: sticky;
   top: 0;
   z-index: 30;
+  flex: none;
   background: rgba(252, 251, 248, .92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid #dce1dd;
@@ -222,9 +230,16 @@ body.admin-page {
 /* Main Workspace */
 .adm-workspace {
   flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
   gap: 0;
+}
+
+@media (min-width: 961px) {
+  .adm-workspace {
+    overflow: hidden;
+  }
 }
 
 .adm-workspace.with-preview {
@@ -238,6 +253,7 @@ body.admin-page {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-y: auto;
 }
 
 .adm-tab {
@@ -297,7 +313,12 @@ body.admin-page {
   display: grid;
   gap: 18px;
   align-content: start;
-  max-width: 960px;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.adm-main > * {
+  max-width: 920px;
 }
 
 .adm-card {
@@ -543,9 +564,8 @@ body.admin-page {
 
 /* Live Preview Split Pane */
 .adm-preview-pane {
-  position: sticky;
-  top: 61px;
-  height: calc(100svh - 61px);
+  height: 100%;
+  min-height: 0;
   border-left: 1px solid #dce1dd;
   background: #eaece9;
   display: flex;

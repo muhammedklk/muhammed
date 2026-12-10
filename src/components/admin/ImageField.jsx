@@ -59,7 +59,10 @@ export function ImageField({
     setErr('');
     setBusy(true);
     try {
-      const dataUrl = await optimizeImageIfNeeded(file);
+      let dataUrl = await optimizeImageIfNeeded(file);
+      if (acceptPdf && file.name.toLowerCase().endsWith('.pdf') && dataUrl.startsWith('data:application/octet-stream;base64,')) {
+        dataUrl = dataUrl.replace('data:application/octet-stream;base64,', 'data:application/pdf;base64,');
+      }
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch('/api/media', {
@@ -81,7 +84,7 @@ export function ImageField({
     }
   };
 
-  const isPdf = acceptPdf && (String(value).toLowerCase().endsWith('.pdf') || String(value).includes('pdf'));
+  const isPdf = acceptPdf && Boolean(value);
 
   return (
     <div className="adm-media">
@@ -92,7 +95,7 @@ export function ImageField({
             ref={inputRef}
             type="file"
             hidden
-            accept={acceptPdf ? '.pdf,application/pdf,image/*' : 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'}
+            accept={acceptPdf ? '.pdf,application/pdf' : 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'}
             onChange={handleFile}
           />
           <button
@@ -101,8 +104,13 @@ export function ImageField({
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {busy ? 'Uploading...' : acceptPdf ? 'Upload PDF' : 'Upload Image'}
+            {busy ? 'Uploading...' : acceptPdf ? 'Upload CV (PDF)' : 'Upload Image'}
           </button>
+          {isPdf && (
+            <a className="adm-btn-sm" href={value} target="_blank" rel="noopener noreferrer">
+              Preview PDF ↗
+            </a>
+          )}
           {onOpenLibrary && !acceptPdf && (
             <button type="button" className="adm-btn-sm" onClick={() => onOpenLibrary(onChange)}>
               Library
