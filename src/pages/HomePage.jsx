@@ -3,9 +3,18 @@ import { HeroSection } from '../components/HeroSection.jsx';
 import { ToolsBowl } from '../components/ToolsBowl.jsx';
 import { ProjectCard } from '../components/ProjectCard.jsx';
 import { Accordion } from '../components/Accordion.jsx';
-import { HOME_SERVICES, PROJECTS } from '../data/portfolioData.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 export function HomePage() {
+  const { content } = useContent();
+  const { global, home, works } = content;
+  const markUrl = global.markImage || '/assets/mark.svg';
+  const allProjects = works.projects || [];
+  const featured = allProjects.filter(p => p.featured !== false);
+  const count = Math.max(1, Number(home.selectedWork.featuredCount || 4));
+  const shownProjects = (featured.length ? featured : allProjects).slice(0, count);
+  const paddedTotal = String(allProjects.length).padStart(2, '0');
+
   return (
     <>
       <HeroSection />
@@ -13,50 +22,46 @@ export function HomePage() {
       <section className="wrap block selected" id="work">
         <div className="heading reveal-text">
           <h2>
-            <img src="/assets/mark.svg" alt="" />
-            Selected work
+            <img src={markUrl} alt="" />
+            {home.selectedWork.heading}
           </h2>
           <Link className="textlink" to="/works">
-            All works <sup>06</sup>
+            {home.selectedWork.topLinkLabel} <sup>{paddedTotal}</sup>
           </Link>
         </div>
         <div className="projects">
-          {PROJECTS.slice(0, 4).map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} />
+          {shownProjects.map((p, i) => (
+            <ProjectCard key={`${p.id}-${i}`} project={p} index={i} />
           ))}
         </div>
         <div className="center reveal">
-          <Link className="pill" to="/works">View all works</Link>
+          <Link className="pill" to="/works">{home.selectedWork.bottomBtnLabel}</Link>
         </div>
       </section>
 
       <section className="wrap block split intro">
         <div className="photo reveal">
-          <img src="/assets/portrait.webp" width="1100" height="1100" loading="lazy" alt="Muhammed K" />
+          <img src={home.intro.portraitImage || '/assets/portrait.webp'} width="1100" height="1100" loading="lazy" alt={global.siteName} />
         </div>
         <ToolsBowl />
         <div className="bio">
           <div className="mini reveal-text">
-            <img src="/assets/mark.svg" alt="" />About me
+            <img src={markUrl} alt="" />{home.intro.eyebrow}
           </div>
-          <h2 className="reveal-text">I work on both sides of the screen.</h2>
-          <p className="reveal-text">
-            I’m based in Kerala, India. At Duplex Solutions, I redesigned the BizDot ERP dashboard and its internal pages, then built those changes into the existing front end.
-          </p>
-          <p className="reveal-text">
-            I’ve also designed websites for clients in Saudi Arabia, the UAE and Qatar.
-          </p>
-          <Link to="/about" className="textlink reveal-text">More about me</Link>
+          <h2 className="reveal-text">{home.intro.heading}</h2>
+          <p className="reveal-text">{home.intro.paragraph1}</p>
+          <p className="reveal-text">{home.intro.paragraph2}</p>
+          <Link to="/about" className="textlink reveal-text">{home.intro.linkLabel}</Link>
         </div>
       </section>
 
       <section className="wrap block split">
         <div>
-          <h2 className="reveal-text">Services</h2>
-          <p className="reveal-text">Start with a design problem or take a website from first sketch to launch.</p>
-          <Link className="textlink reveal-text" to="/services">Explore services</Link>
+          <h2 className="reveal-text">{home.servicesSection.heading}</h2>
+          <p className="reveal-text">{home.servicesSection.description}</p>
+          <Link className="textlink reveal-text" to="/services">{home.servicesSection.linkLabel}</Link>
         </div>
-        <Accordion items={HOME_SERVICES} />
+        <Accordion items={home.servicesSection.items} />
       </section>
     </>
   );

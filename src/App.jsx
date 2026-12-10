@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
+import { ContentProvider, useContent } from './context/ContentContext.jsx';
 import { MotionProvider, useMotion } from './context/MotionContext.jsx';
 import { AudioProvider } from './context/AudioContext.jsx';
 import { useScrollReveal } from './hooks/useScrollReveal.js';
@@ -14,46 +15,55 @@ import { ProjectPage } from './pages/ProjectPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { ServicesPage } from './pages/ServicesPage.jsx';
 import { ContactPage } from './pages/ContactPage.jsx';
-import { PROJECTS } from './data/portfolioData.js';
+
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 
 function PortfolioShell({ preDone }) {
   const { pathname, hash } = useLocation();
   const { reduced } = useMotion();
+  const { content, version } = useContent();
   const projectMatch = useMatch('/works/:slug');
 
   const cleanPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const isAdmin = cleanPath === '/admin' || cleanPath.startsWith('/admin/');
   const isContact = cleanPath === '/contact';
 
   useEffect(() => {
+    const siteName = content.global.siteName || 'Muhammed K';
+    const roleTitle = content.global.roleTitle || 'UI/UX Designer & Front-End Developer';
     let bodyClass = 'inner works-page';
-    let title = 'Muhammed K — UI/UX Designer & Front-End Developer';
+    let title = `${siteName} — ${roleTitle}`;
     let desc = 'UI/UX design and front-end development by Muhammed K in Kerala, India. Selected websites, dashboards and e-commerce projects.';
 
-    if (cleanPath === '/') {
+    if (isAdmin) {
+      bodyClass = 'admin-page';
+      title = `Admin Studio — ${siteName}`;
+      desc = 'Real-time portfolio content and media manager.';
+    } else if (cleanPath === '/') {
       bodyClass = 'home';
     } else if (cleanPath === '/works') {
       bodyClass = 'inner works-page';
-      title = 'Works — Muhammed K';
+      title = `Works — ${siteName}`;
       desc = 'Six selected projects across hospitality, travel, personal finance, events and e-commerce.';
     } else if (projectMatch?.params?.slug) {
-      const p = PROJECTS.find(item => item.slug === projectMatch.params.slug);
+      const p = (content.works.projects || []).find(item => item.slug === projectMatch.params.slug);
       bodyClass = 'inner works-page';
       if (p) {
-        title = `${p.name} — Muhammed K`;
-        desc = `${p.headline}. ${p.category} by Muhammed K.`;
+        title = `${p.name} — ${siteName}`;
+        desc = `${p.headline}. ${p.category} by ${siteName}.`;
       }
     } else if (cleanPath === '/about') {
       bodyClass = 'inner about-page';
-      title = 'About — Muhammed K';
-      desc = 'Meet Muhammed K, a UI/UX designer and front-end developer based in Kerala, India.';
+      title = `About — ${siteName}`;
+      desc = `Meet ${siteName}, a UI/UX designer and front-end developer based in Kerala, India.`;
     } else if (cleanPath === '/services') {
       bodyClass = 'inner services-page';
-      title = 'Services — Muhammed K';
+      title = `Services — ${siteName}`;
       desc = 'UI/UX design, websites, dashboard redesign and front-end development. See the process and deliverables.';
     } else if (cleanPath === '/contact') {
       bodyClass = 'inner contact-page';
-      title = 'Contact — Muhammed K';
-      desc = 'Send a project brief to Muhammed K via email or WhatsApp.';
+      title = `Contact — ${siteName}`;
+      desc = `Send a project brief to ${siteName} via email or WhatsApp.`;
     }
 
     document.body.id = 'top';
@@ -61,9 +71,13 @@ function PortfolioShell({ preDone }) {
     document.title = title;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', desc);
-  }, [cleanPath, projectMatch]);
+  }, [cleanPath, isAdmin, projectMatch, content.global.siteName, content.global.roleTitle, content.works.projects]);
 
   useEffect(() => {
+    if (isAdmin) {
+      window.scrollTo(0, 0);
+      return;
+    }
     if (hash) {
       const id = hash.slice(1);
       requestAnimationFrame(() => {
@@ -73,9 +87,19 @@ function PortfolioShell({ preDone }) {
     } else {
       window.scrollTo(0, 0);
     }
-  }, [cleanPath, hash, reduced]);
+  }, [cleanPath, hash, reduced, isAdmin]);
 
-  useScrollReveal(cleanPath, preDone);
+  useScrollReveal(isAdmin ? 'admin' : cleanPath, preDone, version);
+
+  if (isAdmin) {
+    return (
+      <Suspense fallback={<div className="adm-loading">Loading Admin Studio...</div>}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   return (
     <>
@@ -98,17 +122,35 @@ function PortfolioShell({ preDone }) {
   );
 }
 
-export default function App() {
-  const [preDone, setPreDone] = useState(() => document.documentElement.classList.contains('no-pre'));
+function RootRouter() {
+  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+  const [preDone, setPreDone] = useState(
+    () => isAdminRoute || document.documentElement.classList.contains('no-pre')
+  );
+
+  useEffect(() => {
+    if (isAdminRoute) {
+      document.documentElement.classList.remove('pre-lock');
+      document.documentElement.classList.add('no-pre');
+    }
+  }, [isAdminRoute]);
 
   return (
-    <MotionProvider>
-      <AudioProvider>
-        <BrowserRouter>
-          <Preloader onLift={() => setPreDone(true)} />
-          <PortfolioShell preDone={preDone} />
-        </BrowserRouter>
-      </AudioProvider>
-    </MotionProvider>
+    <BrowserRouter>
+      {!isAdminRoute && <Preloader onLift={() => setPreDone(true)} />}
+      <PortfolioShell preDone={preDone} />
+    </BrowserRouter>
+  );
+}
+
+export default function App() {
+  return (
+    <ContentProvider>
+      <MotionProvider>
+        <AudioProvider>
+          <RootRouter />
+        </AudioProvider>
+      </MotionProvider>
+    </ContentProvider>
   );
 }

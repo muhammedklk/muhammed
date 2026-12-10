@@ -1,14 +1,18 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/SvgSprite.jsx';
-import { PROJECTS } from '../data/portfolioData.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 export function ProjectPage() {
   const { slug } = useParams();
-  const idx = PROJECTS.findIndex(p => p.slug === slug);
+  const { content } = useContent();
+  const projects = content.works.projects || [];
+  const idx = projects.findIndex(p => p.slug === slug);
   if (idx === -1) return <Navigate to="/works" replace />;
 
-  const p = PROJECTS[idx];
-  const next = PROJECTS[(idx + 1) % PROJECTS.length];
+  const p = projects[idx];
+  const next = projects[(idx + 1) % projects.length];
+  const coverSrc = p.coverImage || `/assets/${p.id}.webp`;
+  const nextCover = next.coverImage || `/assets/${next.id}.webp`;
 
   return (
     <section key={p.slug} className="wrap block story">
@@ -20,10 +24,8 @@ export function ProjectPage() {
         <a className="pill" href={p.link} target="_blank" rel="noopener noreferrer">Visit website</a>
       </div>
       <p className="meta reveal-text">{p.category} · {p.role}</p>
-      {p.id === 'finora' && (
-        <p className="note reveal-text">Choose “Fill Demo Login” on the sign-in screen to explore the dashboard.</p>
-      )}
-      <img className="feature reveal" src={`/assets/${p.id}.webp`} alt={p.alt} fetchPriority="high" />
+      {p.note && <p className="note reveal-text">{p.note}</p>}
+      <img className="feature reveal" src={coverSrc} alt={p.alt || p.name} fetchPriority="high" />
       <div className="split block">
         <h2 className="reveal-text">{p.headline}</h2>
         <div className="entries">
@@ -32,17 +34,18 @@ export function ProjectPage() {
           <section className="reveal"><h3>What I built</h3><p>{p.delivery}</p></section>
         </div>
       </div>
-      {p.detail && (
-        <img className="detail reveal" src={`/assets/${p.id}-detail.webp`} loading="lazy" alt={p.detail} />
+      {p.detailImage && (
+        <img className="detail reveal" src={p.detailImage} loading="lazy" alt={p.detail || p.name} />
       )}
       <Link className="next reveal" to={`/works/${next.slug}`}>
         <div>
           <span className="mini">
-            <img src="/assets/mark.svg" alt="" />Next project
+            <img src={content.global.markImage || '/assets/mark.svg'} alt="" />
+            {content.works.nextProjectLabel || 'Next project'}
           </span>
           <h2>{next.name}</h2>
         </div>
-        <img src={`/assets/${next.id}.webp`} loading="lazy" alt="" />
+        <img src={nextCover} loading="lazy" alt="" />
       </Link>
     </section>
   );

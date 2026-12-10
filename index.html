@@ -14,7 +14,7 @@
       var d = document.documentElement;
       function skip() { d.classList.add('no-pre'); }
       try {
-        if (matchMedia('(prefers-reduced-motion:reduce)').matches) { skip(); return; }
+        if (window.self !== window.top || location.pathname.indexOf('/admin') === 0 || matchMedia('(prefers-reduced-motion:reduce)').matches) { skip(); return; }
         var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
         if (n && n.type === 'back_forward') { skip(); return; }
         d.classList.add('pre-lock');

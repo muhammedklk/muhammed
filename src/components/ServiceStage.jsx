@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from './SvgSprite.jsx';
-import { SERVICE_ITEMS } from '../data/portfolioData.js';
 import { useMotion } from '../context/MotionContext.jsx';
+import { useContent } from '../context/ContentContext.jsx';
 
 export function ServicesWhatSection() {
   const { paused } = useMotion();
+  const { content } = useContent();
+  const { whatHeading, items } = content.services;
+
   const [activeIndex, setActiveIndex] = useState(0);
+  const safeIndex = items.length ? Math.min(activeIndex, items.length - 1) : 0;
+
   const stageRef = useRef(null);
   const skyRef = useRef(null);
   const entryRefs = useRef([]);
@@ -20,7 +25,7 @@ export function ServicesWhatSection() {
       const focal = Math.min(window.innerHeight * 0.42, 340);
       let bestIdx = 0;
       let bestDist = Infinity;
-      entryRefs.current.forEach((sec, i) => {
+      entryRefs.current.slice(0, items.length).forEach((sec, i) => {
         if (!sec) return;
         const r = sec.getBoundingClientRect();
         const mid = r.top + Math.min(r.height * 0.42, 110);
@@ -41,7 +46,7 @@ export function ServicesWhatSection() {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(scrollTick);
     };
-  }, []);
+  }, [items.length]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -155,19 +160,21 @@ export function ServicesWhatSection() {
     };
   }, [paused]);
 
+  if (!items.length) return null;
+
   return (
     <section className="wrap split block services-what">
       <div className="split-sticky">
-        <h2 className="reveal-text">What I do</h2>
+        <h2 className="reveal-text">{whatHeading}</h2>
         <div ref={stageRef} className="service-stage reveal" id="service-stage" aria-live="polite">
           <canvas ref={skyRef} className="service-sky" width="480" height="360" aria-hidden="true" />
           <div className="service-stage-icons">
-            {SERVICE_ITEMS.map((item, idx) => (
+            {items.map((item, idx) => (
               <img
-                key={item.name}
-                className={`service-art${idx === activeIndex ? ' is-active' : ''}`}
+                key={`${item.name}-${idx}`}
+                className={`service-art${idx === safeIndex ? ' is-active' : ''}`}
                 data-service={idx}
-                src={item.art}
+                src={item.art || '/assets/service-uiux.png'}
                 width="512"
                 height="512"
                 alt={item.name}
@@ -175,31 +182,31 @@ export function ServicesWhatSection() {
             ))}
           </div>
           <span className="service-stage-label" id="service-stage-label">
-            {SERVICE_ITEMS[activeIndex].name}
+            {items[safeIndex].name}
           </span>
         </div>
       </div>
 
       <div className="entries">
-        {SERVICE_ITEMS.map((item, idx) => (
+        {items.map((item, idx) => (
           <section
-            key={item.name}
+            key={`${item.name}-${idx}`}
             ref={el => { entryRefs.current[idx] = el; }}
             className="service-entry reveal"
-            data-current={idx === activeIndex ? '1' : undefined}
+            data-current={idx === safeIndex ? '1' : undefined}
             data-service={idx}
             data-title={item.name}
             onMouseEnter={() => setActiveIndex(idx)}
           >
             <div className="service-head">
               <span className="service-ico" aria-hidden="true">
-                <Icon name={item.sym} />
+                <Icon name={item.sym || 'svc-uiux'} />
               </span>
               <h3>{item.name}</h3>
             </div>
             <p>{item.body}</p>
-            <Link className="textlink" to={item.linkTo}>
-              {item.linkLabel}
+            <Link className="textlink" to={item.linkTo || '/works'}>
+              {item.linkLabel || 'See more'}
             </Link>
           </section>
         ))}

@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './SvgSprite.jsx';
-
-const ROUTES = [
-  ['Home', '/'],
-  ['Works', '/works'],
-  ['About', '/about'],
-  ['Services', '/services']
-];
+import { useContent } from '../context/ContentContext.jsx';
 
 export function Header() {
   const { pathname } = useLocation();
+  const { content } = useContent();
+  const { siteName, signatureImage, navItems, navCtaLabel } = content.global;
+
   const [stuck, setStuck] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -55,19 +52,19 @@ export function Header() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className={`wrap${stuck ? ' stuck' : ''}`}>
-        <Link to="/" className="logo" aria-label="Muhammed K, home">
-          <img src="/assets/signature.svg" alt="Muhammed K" />
+        <Link to="/" className="logo" aria-label={`${siteName}, home`}>
+          <img src={signatureImage || '/assets/signature.svg'} alt={siteName} />
         </Link>
         <nav id="nav" aria-label="Primary" className={menuOpen ? 'show' : ''}>
-          {ROUTES.map(([label, to]) => (
-            <Link key={to} to={to} aria-current={isCurrent(to) ? 'page' : undefined}>
-              {label}
+          {navItems.map(item => (
+            <Link key={item.to} to={item.to} aria-current={isCurrent(item.to) ? 'page' : undefined}>
+              {item.label}
             </Link>
           ))}
         </nav>
         <div className="end">
           <Link className="pill talk" to="/contact">
-            Let’s talk <Icon name="chat" />
+            {navCtaLabel} <Icon name="chat" />
           </Link>
           <button
             ref={menuRef}

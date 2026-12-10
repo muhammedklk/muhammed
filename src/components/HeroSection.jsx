@@ -3,13 +3,17 @@ import { Link } from 'react-router-dom';
 import { Icon } from './SvgSprite.jsx';
 import { useMotion } from '../context/MotionContext.jsx';
 import { useAudio } from '../context/AudioContext.jsx';
-import { PROFILE } from '../data/portfolioData.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 const HEART_SPRITE = ['01100110', '11111111', '11111111', '01111110', '00111100', '00011000'];
 
 export function HeroSection() {
   const { paused, reduced, toggleMotion } = useMotion();
   const { playing, toggleSound, unlockAudio, playGreeting } = useAudio();
+  const { content } = useContent();
+
+  const heroData = content.home.hero;
+  const cvUrl = content.global.cvUrl || '/assets/Muhammed-K-CV.pdf';
 
   const heroRef = useRef(null);
   const canvasRef = useRef(null);
@@ -265,7 +269,7 @@ export function HeroSection() {
       onPointerDown={handleHeroPointerDown}
     >
       <div className="land">
-        <img src="/assets/meadow.webp" width="1859" height="846" fetchPriority="high" alt="" />
+        <img src={heroData.meadowImage || '/assets/meadow.webp'} width="1859" height="846" fetchPriority="high" alt="" />
         <canvas ref={canvasRef} aria-hidden="true" width="1859" height="846" />
         <div className="led" />
         <button
@@ -278,11 +282,12 @@ export function HeroSection() {
       </div>
 
       <div className="wrap lead">
-        <div className="status">Available for projects</div>
+        <div className="status">{heroData.statusText}</div>
         <h1>
-          UI/UX Designer<br />
-          &amp; <em>
-            Developer
+          {heroData.line1}<br />
+          {heroData.line2Prefix}
+          <em>
+            {heroData.highlightWord}
             <svg preserveAspectRatio="none" viewBox="0 0 420 28" aria-hidden="true">
               <path d="M4 21Q163 -1 414 12M67 23Q239 6 397 17" />
             </svg>
@@ -290,46 +295,52 @@ export function HeroSection() {
           <span className="dot">.</span>
         </h1>
         <p>
-          I’m <strong>{PROFILE.name}</strong>. I design websites and digital products in Figma and bring them to life in code.
+          {heroData.introPrefix}
+          <strong>{heroData.introStrong}</strong>
+          {heroData.introSuffix}
         </p>
         <div className="actions">
           <Link className="pill" to="/works">
-            <Icon name="grid" />View my work
+            <Icon name="grid" />{heroData.primaryBtnLabel}
           </Link>
-          <a className="cv" href={PROFILE.cv} download>
-            <Icon name="download" />Download CV
+          <a className="cv" href={cvUrl} download>
+            <Icon name="download" />{heroData.secondaryBtnLabel}
           </a>
         </div>
       </div>
 
-      <button
-        className={`sound${playing ? ' playing' : ''}`}
-        type="button"
-        aria-label={playing ? 'Mute ambient music' : 'Play ambient music'}
-        aria-pressed={playing}
-        title={playing ? 'Mute ambient music' : 'Play ambient music'}
-        onClick={toggleSound}
-      >
-        {playing ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5 6 9H3v6h3l5 4zM21 9l-6 6M15 9l6 6" />
-          </svg>
-        )}
-      </button>
+      {heroData.showMusicToggle !== false && (
+        <button
+          className={`sound${playing ? ' playing' : ''}`}
+          type="button"
+          aria-label={playing ? 'Mute ambient music' : 'Play ambient music'}
+          aria-pressed={playing}
+          title={playing ? 'Mute ambient music' : 'Play ambient music'}
+          onClick={toggleSound}
+        >
+          {playing ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M11 5 6 9H3v6h3l5 4zM21 9l-6 6M15 9l6 6" />
+            </svg>
+          )}
+        </button>
+      )}
 
-      <button
-        className="motion"
-        type="button"
-        aria-label={paused ? 'Play animations' : 'Pause animations'}
-        title={paused ? 'Play animations' : 'Pause animations'}
-        onClick={toggleMotion}
-      >
-        <Icon name={paused ? 'play' : 'pause'} />
-      </button>
+      {heroData.showMotionToggle !== false && (
+        <button
+          className="motion"
+          type="button"
+          aria-label={paused ? 'Play animations' : 'Pause animations'}
+          title={paused ? 'Play animations' : 'Pause animations'}
+          onClick={toggleMotion}
+        >
+          <Icon name={paused ? 'play' : 'pause'} />
+        </button>
+      )}
     </section>
   );
 }

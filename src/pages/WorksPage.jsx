@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react';
 import { Icon } from '../components/SvgSprite.jsx';
 import { ProjectCard } from '../components/ProjectCard.jsx';
-import { PROJECTS } from '../data/portfolioData.js';
 import { useMotion } from '../context/MotionContext.jsx';
+import { useContent } from '../context/ContentContext.jsx';
 
 const GROUPS = ['All', 'Websites', 'Products', 'E-commerce'];
 
 export function WorksPage() {
   const { paused, reduced } = useMotion();
+  const { content } = useContent();
+  const projects = content.works.projects || [];
   const [group, setGroup] = useState('All');
   const [layout, setLayout] = useState('grid');
   const cardRefs = useRef([]);
 
-  const visibleCount = PROJECTS.filter(p => group === 'All' || p.group === group).length;
+  const visibleCount = projects.filter(p => group === 'All' || p.group === group).length;
 
   const handleFilter = nextGroup => {
     setGroup(nextGroup);
@@ -27,7 +29,7 @@ export function WorksPage() {
     }
     requestAnimationFrame(() => {
       let idx = 0;
-      PROJECTS.forEach((p, i) => {
+      projects.forEach((p, i) => {
         const show = nextGroup === 'All' || p.group === nextGroup;
         const el = cardRefs.current[i];
         if (!el || !show) return;
@@ -46,12 +48,12 @@ export function WorksPage() {
   return (
     <section className="wrap block catalogue">
       <div className="reveal-text">
-        <h1 className="display">All works<span className="dot">.</span></h1>
+        <h1 className="display">{content.works.heading}<span className="dot">.</span></h1>
       </div>
       <div className="filters reveal">
         <div className="tags" role="group" aria-label="Filter projects">
           {GROUPS.map((label, i) => {
-            const count = i === 0 ? PROJECTS.length : PROJECTS.filter(p => p.group === label).length;
+            const count = i === 0 ? projects.length : projects.filter(p => p.group === label).length;
             return (
               <button
                 key={label}
@@ -92,9 +94,9 @@ export function WorksPage() {
       </p>
 
       <div className={`projects${layout === 'list' ? ' list' : ''}`}>
-        {PROJECTS.map((p, i) => (
+        {projects.map((p, i) => (
           <ProjectCard
-            key={p.id}
+            key={`${p.id}-${i}`}
             ref={el => { cardRefs.current[i] = el; }}
             project={p}
             index={i}

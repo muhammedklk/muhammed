@@ -99,14 +99,18 @@ export function Accordion({ items, defaultOpenIndex = 0 }) {
 
   return (
     <div ref={rootRef} className="accordion">
-      {items.map(([heading, copy], i) => (
-        <details key={heading} className="reveal" open={i === defaultOpenIndex}>
-          <summary onClick={e => handleSummaryClick(e, i)}>
-            {heading} <Icon name="plus" />
-          </summary>
-          <p>{copy}</p>
-        </details>
-      ))}
+      {items.map((item, i) => {
+        const heading = Array.isArray(item) ? item[0] : item.title;
+        const copy = Array.isArray(item) ? item[1] : item.body;
+        return (
+          <details key={`${heading}-${i}`} className="reveal" open={i === defaultOpenIndex}>
+            <summary onClick={e => handleSummaryClick(e, i)}>
+              {heading} <Icon name="plus" />
+            </summary>
+            <p>{copy}</p>
+          </details>
+        );
+      })}
     </div>
   );
 }

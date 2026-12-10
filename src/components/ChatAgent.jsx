@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAudio } from '../context/AudioContext.jsx';
 import { useMotion } from '../context/MotionContext.jsx';
-import { PROFILE, PROJECTS } from '../data/portfolioData.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 const STORE_KEY = 'mk_chat_v1';
 
@@ -134,6 +134,25 @@ export function ChatAgent() {
   const navigate = useNavigate();
   const { paused, toggleMotion } = useMotion();
   const { playing, toggleSound } = useAudio();
+  const { content } = useContent();
+
+  const PROJECTS = content.works.projects || [];
+  const PROFILE = {
+    name: content.global.siteName,
+    title: content.global.roleTitle,
+    location: content.global.location,
+    email: content.global.email,
+    whatsapp: content.global.whatsappNumber,
+    whatsappUrl: content.global.whatsappUrl,
+    linkedin: content.global.linkedinUrl,
+    github: content.global.githubUrl,
+    cv: content.global.cvUrl,
+    experience: content.about.experience || [],
+    education: content.about.education || [],
+    toolGroups: content.about.toolGroups || [],
+    services: (content.services.items || []).map(s => [s.name, s.body]),
+    workflow: (content.services.howItems || []).map((w, i) => `${i + 1}. ${w.title} — ${w.body}`)
+  };
 
   const [store, setStore] = useState(() => {
     try { sessionStorage.removeItem(STORE_KEY); } catch {}
@@ -273,7 +292,7 @@ export function ChatAgent() {
       return {
         nextCtx,
         res: {
-          text: 'Here is a quick jump to all **6 portfolio case studies** across hospitality, travel, finance, events, and e-commerce.',
+          text: `Here is a quick jump to all **${PROJECTS.length} portfolio case studies** across the catalogue.`,
           cards: PROJECTS.slice(0, 3),
           chips: [{ label: 'Open Works page', to: '/works', primary: true }, { label: 'Filter E-commerce', prompt: 'Show e-commerce projects' }]
         }
@@ -316,7 +335,7 @@ export function ChatAgent() {
     const exactProj = PROJECTS.find(p =>
       q.includes(p.id) ||
       q.includes(p.name.toLowerCase()) ||
-      p.tags.some(t => words.has(t) && t.length > 3 && !['website', 'design', 'store', 'food', 'app'].includes(t))
+      (Array.isArray(p.tags) && p.tags.some(t => words.has(t) && t.length > 3 && !['website', 'design', 'store', 'food', 'app'].includes(t)))
     );
     const activeProj = exactProj || (isFollowUp ? PROJECTS.find(p => p.id === nextCtx.lastProject) : null);
 
@@ -324,11 +343,12 @@ export function ChatAgent() {
       nextCtx.lastProject = activeProj.id;
       nextCtx.lastTopic = 'project';
       const askStack = hasAny(['stack', 'tech', 'tool', 'built with', 'use', 'code', 'framework', 'react']);
+      const stackText = Array.isArray(activeProj.stack) ? activeProj.stack.join(', ') : String(activeProj.stack || '');
       const body = askStack
-        ? `**${activeProj.name}** (${activeProj.category}) was crafted as **${activeProj.role}**.\n\n- **Tools & Stack:** ${activeProj.stack.join(', ')}\n- **Core Solution:** ${activeProj.decision}`
+        ? `**${activeProj.name}** (${activeProj.category}) was crafted as **${activeProj.role}**.\n\n- **Tools & Stack:** ${stackText || 'Figma, Web'}\n- **Core Solution:** ${activeProj.decision}`
         : (ml
-          ? `**${activeProj.name}** (${activeProj.category}) — *${activeProj.role}*\n\n${activeProj.summary}\n\n- **പ്രധാന അപ്രോച്ച്:** ${activeProj.decision}\n- **ഉപയോഗിച്ച ടൂളുകൾ:** ${activeProj.stack.join(', ')}`
-          : `**${activeProj.name}** is a **${activeProj.category}** project where Muhammed handled **${activeProj.role}**.\n\n${activeProj.summary}\n\n- **Design & Build Decision:** ${activeProj.decision}\n- **Stack:** ${activeProj.stack.join(', ')}`);
+          ? `**${activeProj.name}** (${activeProj.category}) — *${activeProj.role}*\n\n${activeProj.summary || activeProj.brief}\n\n- **പ്രധാന അപ്രോച്ച്:** ${activeProj.decision}${stackText ? `\n- **ഉപയോഗിച്ച ടൂളുകൾ:** ${stackText}` : ''}`
+          : `**${activeProj.name}** is a **${activeProj.category}** project where Muhammed handled **${activeProj.role}**.\n\n${activeProj.summary || activeProj.brief}\n\n- **Design & Build Decision:** ${activeProj.decision}${stackText ? `\n- **Stack:** ${stackText}` : ''}`);
       return {
         nextCtx,
         res: {
@@ -351,7 +371,7 @@ export function ChatAgent() {
           text: ml
             ? `**Duplex Solutions Co (Feb – Jul 2026, Manjeri)**-ൽ **UI/UX Designer** ആയിരുന്ന സമയത്താണ് **BizDot ERP** ഡാഷ്ബോർഡ് redesign ചെയ്തത്:\n\n- പ്രധാന tables, filters, forms, internal pages എല്ലാം Figma-യിൽ ലളിതമായി പുതുക്കി.\n- ആ മാറ്റങ്ങൾ നേരിട്ട് existing front-end കോഡിലും build ചെയ്തു.\n- കൂടാതെ Saudi Arabia, UAE, Qatar ക്ലയന്റുകൾക്കായി responsive വെബ്സൈറ്റുകളും ചെയ്തു.`
             : `At **Duplex Solutions Co** (Feb – Jul 2026, Manjeri), Muhammed redesigned the **BizDot ERP** dashboard and internal workflows in Figma — then implemented those changes directly into the live front end.\n\nHe also designed and built responsive websites for clients across **Saudi Arabia, the UAE, and Qatar**.`,
-          cards: [PROJECTS[2]],
+          cards: PROJECTS.filter(p => p.id === 'finora').length ? [PROJECTS.find(p => p.id === 'finora')] : PROJECTS.slice(0, 1),
           chips: [
             { label: 'View About & Experience', to: '/about', primary: true },
             { label: 'Explore Finora Dashboard', to: '/works/finora' },
@@ -383,24 +403,27 @@ export function ChatAgent() {
       let picked = PROJECTS.slice(0, 3);
       let intro = '';
       if (hasAny(['react', 'dashboard', 'product', 'finance'])) {
-        picked = [PROJECTS[2], PROJECTS[4]];
-        intro = 'For product & React dashboard work, check out **Finora** (React + Recharts) and **FreshCart** (commerce catalog & admin UI):';
-        nextCtx.lastProject = 'finora';
+        const dash = PROJECTS.filter(p => p.group === 'Products' || p.id === 'freshcart');
+        picked = dash.length ? dash.slice(0, 3) : PROJECTS.slice(0, 2);
+        intro = 'For product & dashboard work, check out these highlighted builds:';
+        if (picked[0]) nextCtx.lastProject = picked[0].id;
       } else if (hasAny(['ecommerce', 'e commerce', 'shop', 'store', 'grocery', 'fashion'])) {
-        picked = [PROJECTS[4], PROJECTS[5]];
-        intro = 'Here are Muhammed’s two **e-commerce storefronts** built end-to-end from UI design to responsive front end:';
-        nextCtx.lastProject = 'freshcart';
+        const ecom = PROJECTS.filter(p => p.group === 'E-commerce');
+        picked = ecom.length ? ecom : PROJECTS.slice(0, 2);
+        intro = 'Here are the **e-commerce storefronts** built end-to-end from UI design to responsive front end:';
+        if (picked[0]) nextCtx.lastProject = picked[0].id;
       } else if (hasAny(['restaurant', 'travel', 'event', 'website', 'marketing'])) {
-        picked = [PROJECTS[0], PROJECTS[1], PROJECTS[3]];
-        intro = 'Here are three responsive **website builds** spanning hospitality, travel, and national talent events:';
-        nextCtx.lastProject = 'ronaraiksa';
+        const web = PROJECTS.filter(p => p.group === 'Websites');
+        picked = web.length ? web.slice(0, 3) : PROJECTS.slice(0, 3);
+        intro = 'Here are responsive **website builds** spanning hospitality, travel, and events:';
+        if (picked[0]) nextCtx.lastProject = picked[0].id;
       } else if (q.includes('other')) {
-        picked = PROJECTS.slice(3, 6);
-        intro = 'Here are the next three featured projects from the catalogue:';
+        picked = PROJECTS.slice(3, 6).length ? PROJECTS.slice(3, 6) : PROJECTS.slice(0, 3);
+        intro = 'Here are more featured projects from the catalogue:';
       } else {
         intro = ml
-          ? `**Muhammed K**-യുടെ തിരഞ്ഞെടുത്ത പ്രോജക്റ്റുകളിൽ പ്രധാനപ്പെട്ടവ ഇവയാണ് (**മൊത്തം 6 എണ്ണം**):`
-          : `Muhammed has **6 selected projects** spanning dashboards, e-commerce, and responsive websites. Here are highlights to explore:`;
+          ? `**${PROFILE.name}**-യുടെ തിരഞ്ഞെടുത്ത പ്രോജക്റ്റുകളിൽ പ്രധാനപ്പെട്ടവ ഇവയാണ് (**മൊത്തം ${PROJECTS.length} എണ്ണം**):`
+          : `${PROFILE.name} has **${PROJECTS.length} selected projects** spanning dashboards, e-commerce, and responsive websites. Here are highlights to explore:`;
       }
       return {
         nextCtx,
@@ -408,7 +431,7 @@ export function ChatAgent() {
           text: intro,
           cards: picked,
           chips: [
-            { label: 'Browse All 6 Works', to: '/works', primary: true },
+            { label: `Browse All ${PROJECTS.length} Works`, to: '/works', primary: true },
             { label: 'Show E-commerce Work', prompt: 'Show e-commerce projects' },
             { label: 'Ask about BizDot ERP', prompt: 'Tell me about BizDot ERP' }
           ]
@@ -437,10 +460,13 @@ export function ChatAgent() {
 
     if (hasAny(['tool', 'skill', 'stack', 'tech', 'figma', 'html', 'css', 'javascript', 'bootstrap', 'photoshop', 'canva', 'ai', 'claude', 'chatgpt', 'gemini', 'vercel', 'git'])) {
       nextCtx.lastTopic = 'tools';
+      const toolLines = PROFILE.toolGroups
+        .map(g => `- **${g.title}:** ${g.items.map(i => i.label).join(', ')}`)
+        .join('\n');
       return {
         nextCtx,
         res: {
-          text: `Muhammed works across the full interface & front-end stack:\n\n- **Design:** ${PROFILE.tools.Design.join(', ')}\n- **Front-End Code:** ${PROFILE.tools.Development.join(', ')}\n- **AI & Workflow:** ${PROFILE.tools.AI.join(', ')}\n- **Shipping:** ${PROFILE.tools.Shipping.join(', ')}`,
+          text: `${PROFILE.name} works across the full interface & front-end stack:\n\n${toolLines}`,
           chips: [
             { label: 'See React Dashboard (Finora)', prompt: 'Tell me about Finora' },
             { label: 'See Tools Grid on About', to: '/about#tools', primary: true },
@@ -702,7 +728,7 @@ export function ChatAgent() {
                       <div className="mk-cards">
                         {msg.cards.map(p => (
                           <div key={p.id} className="mk-card">
-                            <img src={`/assets/${p.id}.webp`} alt="" loading="lazy" />
+                            <img src={p.coverImage || `/assets/${p.id}.webp`} alt="" loading="lazy" />
                             <div className="mk-card-info">
                               <b>{p.name}</b>
                               <small>{p.category} · {p.role}</small>

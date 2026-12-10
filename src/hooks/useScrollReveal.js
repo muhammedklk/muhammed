@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useMotion } from '../context/MotionContext.jsx';
 
-export function useScrollReveal(routeKey, preDone) {
+export function useScrollReveal(routeKey, preDone, contentVersion = 0) {
   const { paused } = useMotion();
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function useScrollReveal(routeKey, preDone) {
 
     if (!preDone) return;
 
-    const remaining = new Set(animNodes);
+    const remaining = new Set(animNodes.filter(el => !el.hasAttribute('data-in')));
     const timers = [];
 
     const showReveal = (el, delay = 0) => {
@@ -61,7 +61,7 @@ export function useScrollReveal(routeKey, preDone) {
     };
 
     const rafId = requestAnimationFrame(() => {
-      animNodes.forEach(el => observer.observe(el));
+      remaining.forEach(el => observer.observe(el));
       addEventListener('scroll', flushBottom, { passive: true });
       flushBottom();
     });
@@ -72,5 +72,5 @@ export function useScrollReveal(routeKey, preDone) {
       removeEventListener('scroll', flushBottom);
       timers.forEach(clearTimeout);
     };
-  }, [routeKey, preDone, paused]);
+  }, [routeKey, preDone, paused, contentVersion]);
 }

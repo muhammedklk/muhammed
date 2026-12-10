@@ -1,18 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/SvgSprite.jsx';
-import { PROFILE } from '../data/portfolioData.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 export function ContactPage() {
+  const { content } = useContent();
+  const { global, contact } = content;
+
   const [feedback, setFeedback] = useState('');
-  const [note, setNote] = useState('Review your message in the app before sending.');
+  const [note, setNote] = useState(contact.note || 'Review your message in the app before sending.');
   const emailRef = useRef(null);
   const timerRef = useRef(0);
+
+  useEffect(() => {
+    setNote(contact.note || 'Review your message in the app before sending.');
+  }, [contact.note]);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
+      await navigator.clipboard.writeText(global.email);
       setFeedback('Email copied');
     } catch {
       if (emailRef.current) {
@@ -34,7 +41,7 @@ export function ContactPage() {
     const subject = 'Project enquiry — ' + fields.get('service');
     const phone = String(fields.get('phone') || '').trim();
     const message =
-      'Hi Muhammed,\n\n' +
+      `Hi ${global.siteName.split(' ')[0] || 'Muhammed'},\n\n` +
       String(fields.get('details') || '').trim() +
       '\n\n' +
       String(fields.get('name') || '').trim() +
@@ -43,8 +50,8 @@ export function ContactPage() {
       (phone ? '\n' + phone : '');
     const wa = event.nativeEvent?.submitter?.value === 'whatsapp';
     const url = wa
-      ? `${PROFILE.whatsappUrl}?text=${encodeURIComponent(subject + '\n\n' + message)}`
-      : `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+      ? `${global.whatsappUrl}?text=${encodeURIComponent(subject + '\n\n' + message)}`
+      : `mailto:${global.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
     if (wa) window.open(url, '_blank', 'noopener,noreferrer');
     else window.location.href = url;
     setNote(
@@ -57,13 +64,13 @@ export function ContactPage() {
   return (
     <section className="wrap contact-grid">
       <div className="write">
-        <div className="status reveal-text">Available for projects worldwide</div>
+        <div className="status reveal-text">{contact.status}</div>
         <div className="reveal-text">
-          <h1 className="display">Get in touch<span className="dot">.</span></h1>
+          <h1 className="display">{contact.heading}<span className="dot">.</span></h1>
         </div>
-        <p className="reveal-text">Tell me what you’re building and when you’d like to launch.</p>
+        <p className="reveal-text">{contact.intro}</p>
         <div className="contact reveal">
-          <a ref={emailRef} href={`mailto:${PROFILE.email}`} className="email">{PROFILE.email}</a>
+          <a ref={emailRef} href={`mailto:${global.email}`} className="email">{global.email}</a>
           <button type="button" className="copy" aria-label="Copy email address" onClick={copyEmail}>
             <Icon name="copy" />
           </button>
@@ -73,51 +80,48 @@ export function ContactPage() {
         <form className="reveal" onSubmit={handleSubmit}>
           <div className="pair">
             <label>
-              Your name
+              {contact.nameLabel}
               <input name="name" autoComplete="name" required maxLength={80} />
             </label>
             <label>
-              Email address
+              {contact.emailLabel}
               <input type="email" name="email" autoComplete="email" required maxLength={150} />
             </label>
           </div>
           <div className="pair">
             <label>
-              Mobile number
+              {contact.phoneLabel}
               <input type="tel" name="phone" autoComplete="tel" inputMode="tel" maxLength={25} />
             </label>
             <label>
-              What do you need?
+              {contact.needLabel}
               <select name="service">
-                <option>UI/UX design</option>
-                <option>Website design</option>
-                <option>Front-end development</option>
-                <option>Dashboard redesign</option>
-                <option>Design and development</option>
-                <option>Other enquiry</option>
+                {(contact.serviceOptions || []).map((opt, idx) => (
+                  <option key={`${opt}-${idx}`}>{opt}</option>
+                ))}
               </select>
             </label>
           </div>
           <label>
-            Project details
+            {contact.detailsLabel}
             <textarea
               name="details"
               required
               rows="3"
               maxLength={1200}
-              placeholder="Goals, timeline and any links you’d like to share"
+              placeholder={contact.detailsPlaceholder}
             />
           </label>
           <div className="actions">
-            <button className="pill" type="submit" value="email">Open email draft</button>
-            <button type="submit" value="whatsapp" className="textlink">Use WhatsApp</button>
+            <button className="pill" type="submit" value="email">{contact.emailBtnLabel}</button>
+            <button type="submit" value="whatsapp" className="textlink">{contact.waBtnLabel}</button>
           </div>
           <p className="note" aria-live="polite">{note}</p>
         </form>
       </div>
 
       <div className="picture reveal">
-        <img src="/assets/post.webp" alt="" width="900" height="900" />
+        <img src={contact.pictureImage || '/assets/post.webp'} alt="" width="900" height="900" />
       </div>
     </section>
   );

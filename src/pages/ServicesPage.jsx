@@ -1,24 +1,25 @@
 import { ServicesWhatSection } from '../components/ServiceStage.jsx';
 import { Accordion } from '../components/Accordion.jsx';
-import { HOW_WE_WORK } from '../data/portfolioData.js';
+import { useContent } from '../context/ContentContext.jsx';
 
 export function ServicesPage() {
+  const { content } = useContent();
+  const { services } = content;
+
   return (
     <>
       <section className="wrap block">
         <div className="reveal-text">
-          <h1 className="display">Services<span className="dot">.</span></h1>
+          <h1 className="display">{services.heading}<span className="dot">.</span></h1>
         </div>
-        <p className="standfirst reveal-text">
-          I can join at the wireframe stage, build from an existing Figma file or redesign a product that’s already in use.
-        </p>
+        <p className="standfirst reveal-text">{services.standfirst}</p>
       </section>
 
       <ServicesWhatSection />
 
       <section className="wrap split block">
-        <h2 className="reveal-text">How we’ll work</h2>
-        <Accordion items={HOW_WE_WORK} />
+        <h2 className="reveal-text">{services.howHeading}</h2>
+        <Accordion items={services.howItems} />
       </section>
     </>
   );

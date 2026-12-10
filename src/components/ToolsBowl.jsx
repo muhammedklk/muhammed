@@ -1,18 +1,20 @@
 import { useEffect, useRef } from 'react';
-import { BOWL_TOOLS } from '../data/portfolioData.js';
 import { useMotion } from '../context/MotionContext.jsx';
+import { useContent } from '../context/ContentContext.jsx';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export function ToolsBowl() {
   const { paused, reduced } = useMotion();
+  const { content } = useContent();
+  const { bowlMeadowImage, bowlTools } = content.home.intro;
+
   const bowlRef = useRef(null);
   const stageRef = useRef(null);
   const skyRef = useRef(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
-  // Bowl sky pixel clouds + rising stars canvas
   useEffect(() => {
     const bowl = bowlRef.current;
     const canvas = skyRef.current;
@@ -149,12 +151,14 @@ export function ToolsBowl() {
     };
   }, [paused, reduced]);
 
-  // Interactive 16 pearl physics engine
+  const toolsSignature = bowlTools.map(t => t.id).join(',');
+
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     const btnEls = [...stage.querySelectorAll('.pearl')];
+    if (!btnEls.length) return;
     const pearls = btnEls.map((el, i) => ({ el, x: 0, y: 0, vx: 0, vy: 0, r: 26, ang: 0, i }));
     let W = 0;
     let H = 0;
@@ -385,16 +389,16 @@ export function ToolsBowl() {
       stage.removeEventListener('pointerleave', onStageLeave);
       btnEls.forEach(el => el.removeEventListener('click', onBtnClick));
     };
-  }, [paused]);
+  }, [paused, toolsSignature]);
 
   return (
     <div ref={bowlRef} className="tools-bowl reveal" role="region" aria-label="Tools I use">
-      <img className="bowl-meadow" src="/assets/meadow.webp" width="1859" height="846" loading="lazy" alt="" />
+      <img className="bowl-meadow" src={bowlMeadowImage || '/assets/meadow.webp'} width="1859" height="846" loading="lazy" alt="" />
       <canvas ref={skyRef} className="bowl-sky" aria-hidden="true" width="720" height="780" />
       <div ref={stageRef} className="bowl-stage" id="tools-stage">
-        {BOWL_TOOLS.map(([id, name]) => (
-          <button key={id} type="button" className="pearl" data-id={id} aria-label={name} title={name}>
-            <img src={`/assets/tools/${id}.svg`} alt="" draggable={false} />
+        {bowlTools.map(tool => (
+          <button key={tool.id} type="button" className="pearl" data-id={tool.id} aria-label={tool.name} title={tool.name}>
+            <img src={tool.icon || `/assets/tools/${tool.id}.svg`} alt="" draggable={false} />
           </button>
         ))}
       </div>

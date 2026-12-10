@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
+import { useContent } from '../context/ContentContext.jsx';
 
 const U = 4;
 const PRE_MS = 2150;
 
 export function Preloader({ onLift }) {
+  const { content } = useContent();
+  const { signatureImage, preloaderSub, preloaderEnabled } = content.global;
+
   const [phase, setPhase] = useState(() => {
     const root = document.documentElement;
-    if (root.classList.contains('no-pre') || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
+    if (
+      !preloaderEnabled ||
+      window.self !== window.top ||
+      root.classList.contains('no-pre') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.hidden
+    ) {
       return 'gone';
     }
     return 'active';
@@ -26,7 +36,13 @@ export function Preloader({ onLift }) {
       });
     };
 
-    if (root.classList.contains('no-pre') || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
+    if (
+      !preloaderEnabled ||
+      window.self !== window.top ||
+      root.classList.contains('no-pre') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.hidden
+    ) {
       setInert(false);
       root.classList.remove('pre-lock');
       root.classList.add('no-pre');
@@ -238,23 +254,19 @@ export function Preloader({ onLift }) {
       removeEventListener('pageshow', onPageShow);
       setInert(false);
     };
-  }, []);
+  }, [preloaderEnabled]);
 
   if (phase === 'gone') return null;
 
   return (
-    <div
-      className={`pre${phase === 'hiding' ? ' pre-hide' : ''}`}
-      id="pre"
-      aria-hidden="true"
-    >
+    <div className={`pre${phase === 'hiding' ? ' pre-hide' : ''}`} id="pre" aria-hidden="true">
       <div className="pre-card">
         <canvas ref={canvasRef} className="pre-canvas" width="240" height="172" aria-hidden="true" />
         <div className="pre-brand">
-          <img className="pre-sig" src="/assets/signature.svg" alt="" width="176" height="43" />
+          <img className="pre-sig" src={signatureImage || '/assets/signature.svg'} alt="" width="176" height="43" />
           <span className="pre-dot" aria-hidden="true" />
         </div>
-        <p className="pre-sub">UI/UX Designer &amp; Developer</p>
+        <p className="pre-sub">{preloaderSub}</p>
         <div className="pre-track">
           <span ref={fillRef} className="pre-fill" id="pre-fill" />
         </div>
