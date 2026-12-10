@@ -49,10 +49,14 @@ export function Footer({ small = false }) {
 
   const scrollTop = e => {
     e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    });
+    if (window.__mkLenis) {
+      window.__mkLenis.scrollTo(0);
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      });
+    }
   };
 
   const year = new Date().getFullYear();

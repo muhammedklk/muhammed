@@ -4,6 +4,7 @@ import { ContentProvider, useContent } from './context/ContentContext.jsx';
 import { MotionProvider, useMotion } from './context/MotionContext.jsx';
 import { AudioProvider } from './context/AudioContext.jsx';
 import { useScrollReveal } from './hooks/useScrollReveal.js';
+import { useLenis } from './hooks/useLenis.js';
 import { SvgSprite } from './components/SvgSprite.jsx';
 import { Preloader } from './components/Preloader.jsx';
 import { Header } from './components/Header.jsx';
@@ -27,6 +28,7 @@ function PortfolioShell({ preDone }) {
   const cleanPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   const isAdmin = cleanPath === '/admin' || cleanPath.startsWith('/admin/');
   const isContact = cleanPath === '/contact';
+  const lenisRef = useLenis({ disabled: isAdmin, preDone });
 
   useEffect(() => {
     const siteName = content.global.siteName || 'Muhammed K';
@@ -78,16 +80,20 @@ function PortfolioShell({ preDone }) {
       window.scrollTo(0, 0);
       return;
     }
+    const lenis = lenisRef.current;
     if (hash) {
       const id = hash.slice(1);
       requestAnimationFrame(() => {
         const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+        if (!el) return;
+        if (lenis) lenis.scrollTo(el, { offset: -96 });
+        else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
       });
     } else {
+      if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
       window.scrollTo(0, 0);
     }
-  }, [cleanPath, hash, reduced, isAdmin]);
+  }, [cleanPath, hash, reduced, isAdmin, lenisRef]);
 
   useScrollReveal(isAdmin ? 'admin' : cleanPath, preDone, version);
 

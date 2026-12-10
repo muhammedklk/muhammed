@@ -692,7 +692,7 @@ export function ChatAgent() {
           </div>
         </div>
 
-        <div ref={bodyRef} className="mk-body" id="mk-body" aria-live="polite">
+        <div ref={bodyRef} className="mk-body" id="mk-body" aria-live="polite" data-lenis-prevent>
           <div className="mk-welcome">
             <p>Hi! Ask me anything about <strong>Muhammed K</strong> — live case studies, <strong>Figma + React</strong> craft, BizDot ERP experience, or starting a project.</p>
             <div className="mk-starters">
