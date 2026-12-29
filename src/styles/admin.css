@@ -404,6 +404,35 @@ body.admin-page {
   box-shadow: 0 0 0 3px #c8effe;
 }
 
+.adm-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.adm-pwd-wrap .adm-input {
+  padding-right: 58px;
+}
+
+.adm-pwd-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #51585b;
+  font: 560 .78rem/1 Inter, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.adm-pwd-toggle:hover {
+  background: #eef1ef;
+  color: #131719;
+}
+
 .adm-check {
   display: inline-flex;
   align-items: center;

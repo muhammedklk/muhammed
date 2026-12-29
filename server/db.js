@@ -157,7 +157,20 @@ function safeEqualHex(a, b) {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 }
 
+export async function hasAdminPasswordConfig() {
+  loadEnv();
+  try {
+    const db = await getDb();
+    const record = await db.collection('settings').findOne({ _id: AUTH_ID });
+    if (record && record.hash && record.salt) return true;
+  } catch {
+    // Ignore DB lookup errors and check environment configuration
+  }
+  return Boolean(process.env.ADMIN_PASSWORD);
+}
+
 export async function verifyAdminPassword(password) {
+  loadEnv();
   const candidate = String(password || '');
   if (!candidate) return false;
   try {

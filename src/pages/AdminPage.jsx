@@ -34,6 +34,7 @@ export default function AdminPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -251,15 +252,26 @@ export default function AdminPage() {
           <p>Sign in to edit every page, section, project, and image with instant real-time MongoDB sync.</p>
           <label className="adm-field">
             <span>Admin Password</span>
-            <input
-              type="password"
-              className="adm-input"
-              required
-              autoFocus
-              value={password}
-              placeholder="Enter admin password"
-              onChange={e => setPassword(e.target.value)}
-            />
+            <div className="adm-pwd-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                className="adm-input"
+                required
+                autoFocus
+                autoComplete="current-password"
+                value={password}
+                placeholder="Enter admin password"
+                onChange={e => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                className="adm-pwd-toggle"
+                onClick={() => setShowPassword(s => !s)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </label>
           {authError && <p style={{ color: '#b42318', marginTop: 10, fontSize: '.85rem' }}>{authError}</p>}
           <button

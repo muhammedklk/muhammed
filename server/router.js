@@ -8,6 +8,7 @@ import {
   saveContentDoc,
   saveMediaAsset,
   updateAdminPassword,
+  hasAdminPasswordConfig,
   verifyAdminPassword
 } from './db.js';
 import {
@@ -113,7 +114,15 @@ export async function handleAuth(req, res) {
       }
 
       const valid = await verifyAdminPassword(body.password);
-      if (!valid) return sendJson(res, 401, { error: 'Invalid admin password.' });
+      if (!valid) {
+        const configured = await hasAdminPasswordConfig();
+        if (!configured) {
+          return sendJson(res, 500, {
+            error: 'Admin password is not configured on this server. Set ADMIN_PASSWORD in .env or host Environment Variables.'
+          });
+        }
+        return sendJson(res, 401, { error: 'Invalid admin password.' });
+      }
       const token = createSessionToken();
       setAuthCookie(res, token);
       return sendJson(res, 200, { authenticated: true, token });

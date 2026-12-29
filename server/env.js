@@ -1,13 +1,35 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-let loaded = false;
+const FILE_DIR = path.dirname(fileURLToPath(import.meta.url));
+const loadedKeys = new Set();
+let lastLoadedPath = '';
+let lastMtimeMs = -1;
+
+function findEnvPath() {
+  const candidates = [
+    path.resolve(FILE_DIR, '../.env'),
+    path.resolve(process.cwd(), '.env')
+  ];
+  return candidates.find(p => fs.existsSync(p)) || '';
+}
 
 export function loadEnv() {
-  if (loaded) return;
-  loaded = true;
-  const envPath = path.resolve(process.cwd(), '.env');
-  if (!fs.existsSync(envPath)) return;
+  const envPath = findEnvPath();
+  if (!envPath) return;
+
+  let mtimeMs = 0;
+  try {
+    mtimeMs = fs.statSync(envPath).mtimeMs;
+  } catch {
+    return;
+  }
+  if (envPath === lastLoadedPath && mtimeMs === lastMtimeMs) return;
+
+  lastLoadedPath = envPath;
+  lastMtimeMs = mtimeMs;
+
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
   for (const line of lines) {
     const trimmed = line.trim();
@@ -19,6 +41,9 @@ export function loadEnv() {
     if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1);
     }
-    if (!process.env[key]) process.env[key] = val;
+    if (!process.env[key] || loadedKeys.has(key)) {
+      process.env[key] = val;
+      loadedKeys.add(key);
+    }
   }
 }
