@@ -96,7 +96,7 @@ export function WorksPage() {
       <div className={`projects${layout === 'list' ? ' list' : ''}`}>
         {projects.map((p, i) => (
           <ProjectCard
-            key={`${p.id}-${i}`}
+            key={p.id || p.slug || i}
             ref={el => { cardRefs.current[i] = el; }}
             project={p}
             index={i}

@@ -31,7 +31,7 @@ export function HomePage() {
         </div>
         <div className="projects">
           {shownProjects.map((p, i) => (
-            <ProjectCard key={`${p.id}-${i}`} project={p} index={i} />
+            <ProjectCard key={p.id || p.slug || i} project={p} index={i} />
           ))}
         </div>
         <div className="center reveal">

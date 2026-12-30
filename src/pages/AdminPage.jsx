@@ -668,7 +668,7 @@ export default function AdminPage() {
                     className="adm-btn accent"
                     onClick={() => updateDraft(d => {
                       const uid = `project-${Date.now()}`;
-                      d.works.projects.push({
+                      d.works.projects.unshift({
                         id: uid,
                         slug: uid,
                         name: 'New Project',
@@ -690,7 +690,7 @@ export default function AdminPage() {
                         tags: ['website', 'design'],
                         featured: true
                       });
-                      setSelectedProjIdx(d.works.projects.length - 1);
+                      setSelectedProjIdx(0);
                     })}
                   >
                     + Add New Project
@@ -709,7 +709,7 @@ export default function AdminPage() {
                 <div className="adm-proj-pills">
                   {draft.works.projects.map((p, idx) => (
                     <button
-                      key={`${p.id}-${idx}`}
+                      key={p.id || p.slug || idx}
                       type="button"
                       className={`adm-proj-pill${idx === selectedProjIdx ? ' active' : ''}`}
                       onClick={() => { setSelectedProjIdx(idx); setPreviewRoute(`/works/${p.slug}`); }}
@@ -728,6 +728,20 @@ export default function AdminPage() {
                       <p>Updates Works grid, Case Study `/works/{activeProj.slug}`, Home cards &amp; AI Agent.</p>
                     </div>
                     <div className="adm-sub-actions">
+                      <button
+                        type="button"
+                        className="adm-btn"
+                        disabled={selectedProjIdx === 0}
+                        onClick={() => {
+                          updateDraft(d => {
+                            const [picked] = d.works.projects.splice(selectedProjIdx, 1);
+                            if (picked) d.works.projects.unshift(picked);
+                          });
+                          setSelectedProjIdx(0);
+                        }}
+                      >
+                        Top
+                      </button>
                       <button type="button" className="adm-btn" onClick={() => { updateDraft(d => { d.works.projects = moveItem(d.works.projects, selectedProjIdx, -1); }); setSelectedProjIdx(Math.max(0, selectedProjIdx - 1)); }}>Move ←</button>
                       <button type="button" className="adm-btn" onClick={() => { updateDraft(d => { d.works.projects = moveItem(d.works.projects, selectedProjIdx, 1); }); setSelectedProjIdx(Math.min(draft.works.projects.length - 1, selectedProjIdx + 1)); }}>Move →</button>
                       <button
